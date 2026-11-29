@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Copy,
@@ -44,11 +44,20 @@ type Session = {
   id: string;
   revoked: boolean;
   expires_at: string;
-  depot_lat: number;
-  depot_lon: number;
-  station_lat: number;
-  station_lon: number;
+  opened_at: string | null;
+  depot_lat: number | null;
+  depot_lon: number | null;
+  station_lat: number | null;
+  station_lon: number | null;
 };
+function locationPoint(
+  latitude: number | null | undefined,
+  longitude: number | null | undefined,
+) {
+  return latitude != null && longitude != null
+    ? { latitude: Number(latitude), longitude: Number(longitude) }
+    : null;
+}
 type TrackingData = { session: Session | null; reports: Report[] };
 export function ContractorTracking({
   deliveryId,
@@ -105,18 +114,15 @@ export function ContractorTracking({
   const latest = data?.reports.at(-1);
   const stale = !!latest && now - Date.parse(latest.received_at) > 90000;
   const session = data?.session;
-  const stationPoint = session
-    ? {
-        latitude: Number(session.station_lat),
-        longitude: Number(session.station_lon),
-      }
-    : destination;
-  const depotPoint = session
-    ? {
-        latitude: Number(session.depot_lat),
-        longitude: Number(session.depot_lon),
-      }
-    : depot;
+  const activeSession =
+    dispatched &&
+    !!session &&
+    !session.revoked &&
+    Date.parse(session.expires_at) > now;
+  const stationPoint =
+    locationPoint(session?.station_lat, session?.station_lon) ?? destination;
+  const depotPoint =
+    locationPoint(session?.depot_lat, session?.depot_lon) ?? depot;
   async function create(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!destination || !depot) {
@@ -129,16 +135,16 @@ export function ContractorTracking({
     setError("");
     try {
       const form = new FormData(e.currentTarget);
-      const result = await track("create", {
+      const result = await track(activeSession ? "configure" : "create", {
         delivery_id: deliveryId,
         depot_lat: depot.latitude,
         depot_lon: depot.longitude,
         station_lat: destination.latitude,
         station_lon: destination.longitude,
-        radius_m: Number(form.get("radius_m")),
+        radius_m: 500,
         save_station: form.get("save_station") === "on",
       });
-      setLink(`${location.origin}/gate/${result.token}`);
+      if (result.token) setLink(`${location.origin}/track/${result.token}`);
       setSetup(false);
       await refresh();
     } catch (e) {
@@ -160,7 +166,7 @@ export function ContractorTracking({
       if (navigator.share)
         await navigator.share({
           title: "PumpShield delivery tracking",
-          text: "Open this secure delivery link and choose Share my location. Keep it open during the trip.",
+          text: "Open this secure delivery link and tap Start Trip. Keep it open during the trip.",
           url: link,
         });
       else await copy();
@@ -171,7 +177,7 @@ export function ContractorTracking({
         );
     }
   }
-  const shareText = `PumpShield delivery tracking: ${link}\nOpen the link, allow location, and tap Share my location. Keep the page open during the trip.`;
+  const shareText = `PumpShield delivery tracking: ${link}\nOpen the link, allow location, and tap Start Trip. Keep the page open during the trip.`;
   return (
     <section className="tracking-experience">
       <header className="tracking-title">
@@ -180,13 +186,19 @@ export function ContractorTracking({
           className={`tracking-state ${stale ? "stale" : latest ? "live" : "waiting"}`}
         >
           <i />
-          {session?.revoked
-            ? "Link revoked"
-            : stale
-              ? "Signal stale"
-              : latest
-                ? "GPS reporting"
-                : "Awaiting driver"}
+          {!dispatched
+            ? "Trip closed"
+            : session && !activeSession
+              ? "Link expired or revoked"
+              : stale
+                ? "Signal stale"
+                : latest?.review_stop
+                  ? "Red-zone stop alert"
+                  : latest
+                    ? "Live GPS active"
+                    : session?.opened_at
+                      ? "Awaiting GPS permission"
+                      : "Link not opened"}
         </span>
       </header>
       {!setup && (
@@ -195,6 +207,11 @@ export function ContractorTracking({
           station={stationPoint}
           depot={depotPoint}
         />
+      )}
+      {activeSession && !setup && (!stationPoint || !depotPoint) && (
+        <p className="fine-print">
+          Set the depot and station pins to enable stop alerts.
+        </p>
       )}
       {error && (
         <p role="alert" className="form-error">
@@ -228,13 +245,13 @@ export function ContractorTracking({
           </details>
         </>
       )}
-      {stale && (
+      {dispatched && stale && (
         <div className="notice warning">
           The phone’s location is stale. The marker stays at the last report; no
           movement is predicted.
         </div>
       )}
-      {latest?.review_stop && (
+      {latest?.review_stop && !stale && (
         <div className="notice warning">
           An extended stop outside configured geofences needs a check with the
           driver. Location data alone does not establish theft.
@@ -289,27 +306,41 @@ export function ContractorTracking({
         </div>
       )}
       {dispatched && !setup && (
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            if (session) {
-              setDepot({
-                latitude: Number(session.depot_lat),
-                longitude: Number(session.depot_lon),
-              });
-              setDestination({
-                latitude: Number(session.station_lat),
-                longitude: Number(session.station_lon),
-              });
-            }
-            setChoosing("station");
-            setSetup(true);
-          }}
-        >
-          <MapPin size={16} />
-          {session ? "Replace driver link" : "Create & share driver link"}
-        </Button>
+        <div className="manifest-choice">
+          {activeSession && (
+            <Button
+              type="button"
+              onClick={async () => {
+                setError("");
+                try {
+                  const result = await track("share", {
+                    delivery_id: deliveryId,
+                  });
+                  setLink(`${location.origin}/track/${result.token}`);
+                } catch (e) {
+                  setError(
+                    e instanceof Error ? e.message : "Unable to read the link",
+                  );
+                }
+              }}
+            >
+              Get link to share
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setDepot(depotPoint);
+              setDestination(stationPoint);
+              setChoosing("station");
+              setSetup(true);
+            }}
+          >
+            <MapPin size={16} />
+            {activeSession ? "Set depot & station pins" : "Create driver link"}
+          </Button>
+        </div>
       )}
       {setup && (
         <form className="tracking-setup" onSubmit={create}>
@@ -352,30 +383,20 @@ export function ContractorTracking({
               Next: place the loading depot <ArrowUpRight size={15} />
             </Button>
           )}
-          <label>
-            Geofence radius (metres)
-            <input
-              type="number"
-              name="radius_m"
-              defaultValue={station?.geofence_m || 500}
-              min={100}
-              max={5000}
-              required
-            />
-          </label>
+          <p className="fine-print">
+            Stop alerts exclude the 500 m zone around each pin.
+          </p>
           <label className="inline-check">
             <input type="checkbox" name="save_station" defaultChecked />
             Save this receiving pin as the station’s default location
           </label>
-          {session && !session.revoked && (
-            <p className="notice warning">
-              Creating a replacement will revoke the previous link. Send the new
-              link to the driver.
-            </p>
-          )}
           <div className="form-actions">
             <Button disabled={!destination || !depot || busy}>
-              {busy ? "Creating…" : "Create private driver link"}
+              {busy
+                ? "Saving…"
+                : activeSession
+                  ? "Save pins"
+                  : "Create private driver link"}
             </Button>
             <Button
               type="button"
@@ -387,7 +408,7 @@ export function ContractorTracking({
           </div>
         </form>
       )}
-      {session && !session.revoked && !setup && (
+      {activeSession && !setup && (
         <button
           className="text-link text-danger"
           type="button"
@@ -421,20 +442,12 @@ type GateInfo = {
   depot: string;
   station: string;
   expires_at: string;
-  station_lat: number;
-  station_lon: number;
-  depot_lat: number;
-  depot_lon: number;
 };
 export function DriverGate({ token }: { token: string }) {
   const [info, setInfo] = useState<GateInfo | null>(null);
   const [active, setActive] = useState(false);
   const [error, setError] = useState("");
   const [last, setLast] = useState("");
-  const [reports, setReports] = useState<Report[]>([]);
-  const watcher = useRef<number | null>(null);
-  const sentAt = useRef(0);
-  const sending = useRef(false);
   useEffect(() => {
     let cancelled = false;
     void track("status", { token })
@@ -446,75 +459,84 @@ export function DriverGate({ token }: { token: string }) {
       });
     return () => {
       cancelled = true;
-      if (watcher.current !== null)
-        navigator.geolocation.clearWatch(watcher.current);
     };
   }, [token]);
-  function stop() {
-    if (watcher.current !== null)
-      navigator.geolocation.clearWatch(watcher.current);
-    watcher.current = null;
-    setActive(false);
-  }
+  useEffect(() => {
+    if (!active) return;
+    const request = new AbortController();
+    let fix: GeolocationPosition | undefined;
+    let sentAt = 0;
+    let sending = false;
+    const send = async () => {
+      const p = fix;
+      const now = Date.now();
+      if (!p || now - p.timestamp > 45_000 || now - sentAt < 45_000 || sending)
+        return;
+      sending = true;
+      sentAt = now;
+      try {
+        const result = await track(
+          "ping",
+          {
+            token,
+            lat: p.coords.latitude,
+            lng: p.coords.longitude,
+            accuracy: p.coords.accuracy,
+            heading: p.coords.heading,
+            speed_kmh: p.coords.speed == null ? null : p.coords.speed * 3.6,
+            recorded_at: new Date(p.timestamp).toISOString(),
+          },
+          request.signal,
+        );
+        if (request.signal.aborted) return;
+        if (result.received_at) {
+          setLast(result.received_at);
+        }
+        setError("");
+      } catch (error) {
+        if (request.signal.aborted) return;
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Connection lost. Keep this page open to retry.";
+        if (/expired driver link|no longer accepts location/.test(message)) {
+          setInfo(null);
+          setActive(false);
+        }
+        setError(message);
+      } finally {
+        sending = false;
+      }
+    };
+    const watch = navigator.geolocation.watchPosition(
+      (position) => {
+        fix = position;
+        void send();
+      },
+      (error) => {
+        setError(
+          error.code === 1
+            ? "Location permission was denied. Enable location in your browser to share."
+            : "Waiting for a reliable GPS fix. Check location and network coverage.",
+        );
+        if (error.code === 1) setActive(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 25_000 },
+    );
+    const timer = window.setInterval(() => void send(), 5_000);
+    return () => {
+      request.abort();
+      window.clearInterval(timer);
+      navigator.geolocation.clearWatch(watch);
+    };
+  }, [active, token]);
   function start() {
     setError("");
     if (!navigator.geolocation) {
       setError("Location is unavailable in this browser.");
       return;
     }
-    if (watcher.current !== null) return;
     setActive(true);
-    sentAt.current = 0;
-    watcher.current = navigator.geolocation.watchPosition(
-      async (p) => {
-        if (sending.current || Date.now() - sentAt.current < 30000) return;
-        sending.current = true;
-        try {
-          const result = await track("ping", {
-            token,
-            latitude: p.coords.latitude,
-            longitude: p.coords.longitude,
-            accuracy: p.coords.accuracy,
-            heading: p.coords.heading,
-            speed_ms: p.coords.speed,
-          });
-          if (result.received_at) {
-            sentAt.current = Date.now();
-            setLast(result.received_at);
-            setReports((previous) => [
-              ...previous.slice(-119),
-              {
-                latitude: p.coords.latitude,
-                longitude: p.coords.longitude,
-                accuracy: p.coords.accuracy,
-                heading: p.coords.heading,
-                speed_ms: p.coords.speed,
-                received_at: result.received_at,
-                review_stop: false,
-              },
-            ]);
-          }
-          setError("");
-        } catch (e) {
-          setError(
-            e instanceof Error
-              ? e.message
-              : "Connection lost. Keep this page open to retry.",
-          );
-        } finally {
-          sending.current = false;
-        }
-      },
-      (e) => {
-        setError(
-          e.code === 1
-            ? "Location permission was denied. Enable location in your browser to share."
-            : "Unable to get a reliable position. Check GPS and network coverage.",
-        );
-        if (e.code === 1) stop();
-      },
-      { enableHighAccuracy: true, maximumAge: 10000, timeout: 25000 },
-    );
   }
   return (
     <main id="main" className="driver-page">
@@ -531,8 +553,8 @@ export function DriverGate({ token }: { token: string }) {
           <ShieldCheck size={22} />
           <p>
             With your permission, this phone sends its location to the receiving
-            station approximately every 30 seconds. Sharing stops when you stop
-            it, close the page, or the arrival audit starts.
+            station about every 45 seconds. Sharing stops when you end the trip,
+            close this page, or the station submits the arrival audit.
           </p>
         </div>
         <p className="muted">
@@ -545,24 +567,22 @@ export function DriverGate({ token }: { token: string }) {
           </p>
         )}
         {info && (
-          <Button className="full-width" onClick={active ? stop : start}>
+          <Button
+            className="full-width"
+            onClick={active ? () => setActive(false) : start}
+          >
             {active ? <Square size={17} /> : <Radio size={17} />}
-            {active ? "Stop sharing location" : "I agree · Share my location"}
+            {active ? (
+              "Stop sharing location"
+            ) : (
+              <>
+                Start Trip{" "}
+                <span lang="ur" dir="rtl">
+                  سفر شروع کریں
+                </span>
+              </>
+            )}
           </Button>
-        )}
-        {info && (
-          <FieldMap
-            points={reports}
-            compact
-            station={{
-              latitude: Number(info.station_lat),
-              longitude: Number(info.station_lon),
-            }}
-            depot={{
-              latitude: Number(info.depot_lat),
-              longitude: Number(info.depot_lon),
-            }}
-          />
         )}
         {last && (
           <p className="fine-print" role="status">

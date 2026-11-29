@@ -9,6 +9,7 @@ import { Dialog } from "./ui/dialog";
 import { useWorkspaceOffline } from "./workspace-offline";
 export function CameraCapture({
   stationId,
+  stationName,
   workspaceId,
   onCapture,
   onLocalCapture,
@@ -17,6 +18,7 @@ export function CameraCapture({
   value,
 }: {
   stationId: string;
+  stationName?: string;
   workspaceId: string;
   onCapture?: (id: string) => void;
   onLocalCapture?: (capture: CapturedEvidence) => void;
@@ -83,9 +85,10 @@ export function CameraCapture({
             { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
           ),
       );
-      const capturedAt = offline && (queueField || onLocalCapture)
-        ? offline.captureTimestamp()
-        : new Date().toISOString();
+      const capturedAt =
+        offline && (queueField || onLocalCapture)
+          ? offline.captureTimestamp()
+          : new Date().toISOString();
       const canvas = document.createElement("canvas");
       canvas.width = Math.min(video.current.videoWidth, 1600);
       canvas.height = Math.round(
@@ -93,19 +96,30 @@ export function CameraCapture({
       );
       const context = canvas.getContext("2d")!;
       context.drawImage(video.current, 0, 0, canvas.width, canvas.height);
+      const fontSize = Math.max(14, Math.round(canvas.width / 62));
+      const lineHeight = fontSize + 6;
+      const footer = lineHeight * 3 + 16;
+      const pkt = new Intl.DateTimeFormat("en-PK", {
+        timeZone: "Asia/Karachi",
+        dateStyle: "medium",
+        timeStyle: "medium",
+      }).format(new Date(capturedAt));
       context.fillStyle = "rgba(0,0,0,.78)";
-      context.fillRect(0, canvas.height - 65, canvas.width, 65);
+      context.fillRect(0, canvas.height - footer, canvas.width, footer);
       context.fillStyle = "#fff";
-      context.font = `${Math.max(14, canvas.width / 65)}px sans-serif`;
-      context.fillText(
-        `PumpShield · ${capturedAt} · ${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)}`,
-        18,
-        canvas.height - 35,
-      );
-      context.fillText(
-        `Accuracy ±${Math.round(position.coords.accuracy)}m · Camera evidence`,
-        18,
-        canvas.height - 12,
+      context.font = `${fontSize}px sans-serif`;
+      const stamp = [
+        stationName || "PumpShield station",
+        `${pkt} PKT`,
+        `${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)} · ±${Math.round(position.coords.accuracy)} m`,
+      ];
+      stamp.forEach((line, index) =>
+        context.fillText(
+          line,
+          14,
+          canvas.height - footer + fontSize + 8 + index * lineHeight,
+          canvas.width - 28,
+        ),
       );
       const blob = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob(

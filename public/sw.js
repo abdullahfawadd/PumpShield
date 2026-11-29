@@ -48,6 +48,7 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/gate/") ||
+    url.pathname.startsWith("/track/") ||
     url.pathname.startsWith("/auth/") ||
     url.pathname.startsWith("/app/") ||
     url.pathname === "/login"

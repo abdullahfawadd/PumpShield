@@ -41,6 +41,8 @@ const eventNames: Record<string, string> = {
   delivery: "Delivery registered",
   submit_delivery: "Arrival audit submitted",
   approve_delivery: "Delivery approved",
+  archive_delivery: "Dispatch deleted",
+  void_delivery: "Delivery voided",
   decant: "Stock received",
   open_shift: "Shift opened",
   close_shift: "Shift submitted",
@@ -142,7 +144,9 @@ export function OwnerOverview({
   const currentShift = shifts.find((shift) => shift.status === "open");
   const dueAt = currentShift ? Date.parse(currentShift.due_at) : NaN;
   const overdue = dueAt <= clock;
-  const active = deliveries.filter((d) => d.status !== "decanted");
+  const active = deliveries.filter((d) =>
+    ["dispatched", "submitted", "approved"].includes(d.status),
+  );
   const reviewDeliveries = model.review.deliveries.slice(
     0,
     showAllReviews ? undefined : 4,

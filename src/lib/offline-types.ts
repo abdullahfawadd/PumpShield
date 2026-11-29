@@ -22,6 +22,10 @@ export type FieldContext = {
     reference: string;
     vehicle: string;
     chamber_count: number;
+    delivery_challan_no?: string | null;
+    top_manhole_seals?: string | null;
+    bottom_valve_seals?: string | null;
+    gantry_proof_dip_mm?: number | null;
   }[];
 };
 export type DraftKind = "parchi" | "submit_delivery" | "close_shift";

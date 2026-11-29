@@ -7,6 +7,7 @@ import { number } from "@/lib/utils";
 import { ArrowRight, ArrowUpRight, MapPin } from "./icons";
 import { Button } from "./ui/button";
 import { ContractorTracking } from "./tracking";
+import { DeliverySignal } from "./delivery-signal";
 
 export function ReceivingFocus({
   deliveries,
@@ -32,7 +33,7 @@ export function ReceivingFocus({
       <div className="receiving-identity">
         <div>
           <strong>{delivery.vehicle}</strong>
-          <span>{delivery.reference}</span>
+          <span>{delivery.delivery_challan_no || delivery.reference}</span>
         </div>
         {deliveries.length > 1 && (
           <div className="receiving-controls">
@@ -56,6 +57,10 @@ export function ReceivingFocus({
           </div>
         )}
       </div>
+      <DeliverySignal
+        delivery={delivery}
+        onTrack={() => setMapFor(delivery.id)}
+      />
       <div className="receiving-vehicle">
         <span className="receiving-stage" data-stage={delivery.status}>
           {deliveryStageLabel(delivery.status)}

@@ -4,7 +4,7 @@ begin;
 do $$
 declare
  owner_a uuid=gen_random_uuid(); owner_b uuid=gen_random_uuid(); munshi uuid=gen_random_uuid();
- wa uuid; wb uuid; sid uuid; tank uuid; nozzle uuid; delivery uuid; shift uuid; account uuid; vehicle uuid; credential uuid; eid uuid; e2 uuid; e3 uuid; e4 uuid; e5 uuid;
+ wa uuid; wb uuid; sid uuid; tank uuid; nozzle uuid; delivery uuid; shift uuid; account uuid; vehicle uuid; credential uuid; eid uuid; e2 uuid; e3 uuid; e4 uuid; e5 uuid; seal_evidence uuid;
  indent uuid; result jsonb; tracking_token text; old_tracking_token text; failed boolean; amount numeric;
 begin
  insert into auth.users(id,email,email_confirmed_at,aud,role) values(owner_a,owner_a||'@example.invalid',now(),'authenticated','authenticated'),(owner_b,owner_b||'@example.invalid',now(),'authenticated','authenticated'),(munshi,munshi||'@example.invalid',now(),'authenticated','authenticated');
@@ -23,7 +23,7 @@ begin
  account=(public.command('account',jsonb_build_object('station_id',sid,'name','QA customer','credit_limit',50000))->>'id')::uuid;
  vehicle=(public.command('vehicle',jsonb_build_object('station_id',sid,'account_id',account,'registration','QA-1','grade','MS','max_liters',200))->>'id')::uuid;
  select token into credential from public.vehicles where id=vehicle;
- delivery=(public.command('delivery',jsonb_build_object('station_id',sid,'tank_id',tank,'reference',gen_random_uuid(),'vehicle','QA-2','depot','QA depot','invoice',10000,'loading_temp',38,'chambers','[[{"mm":0,"liters":0},{"mm":1000,"liters":10000}]]'::jsonb))->>'id')::uuid;
+ delivery=(public.command('delivery',jsonb_build_object('station_id',sid,'tank_id',tank,'reference',gen_random_uuid(),'vehicle','QA-2','depot','QA depot','invoice',10000,'loading_temp',38,'delivery_challan_no','DC-QA','dispatch_dip_type','PROOF_DIP_MM','gantry_proof_dip_mm',500,'top_manhole_seals','QA-TOP','bottom_valve_seals','QA-BTM','chambers','[[{"mm":0,"liters":0},{"mm":1000,"liters":10000}]]'::jsonb))->>'id')::uuid;
  tracking_token=public.tracking('create',jsonb_build_object('delivery_id',delivery,'depot_lat',24,'depot_lon',67,'station_lat',25,'station_lon',68))->>'token';
  old_tracking_token=tracking_token;
  tracking_token=public.tracking('create',jsonb_build_object('delivery_id',delivery,'depot_lat',24,'depot_lon',67,'station_lat',25,'station_lon',68))->>'token';
@@ -58,8 +58,9 @@ begin
  insert into public.evidence(workspace_id,station_id,uploaded_by,path,captured_at,sha256) values(wa,sid,munshi,'qa/'||gen_random_uuid(),now(),repeat('c',64)) returning id into e3;
  insert into public.evidence(workspace_id,station_id,uploaded_by,path,captured_at,sha256) values(wa,sid,munshi,'qa/'||gen_random_uuid(),now(),repeat('d',64)) returning id into e4;
  insert into public.evidence(workspace_id,station_id,uploaded_by,path,captured_at,sha256) values(wa,sid,munshi,'qa/'||gen_random_uuid(),now(),repeat('e',64)) returning id into e5;
+ insert into public.evidence(workspace_id,station_id,uploaded_by,path,captured_at,sha256) values(wa,sid,munshi,'qa/'||gen_random_uuid(),now(),repeat('f',64)) returning id into seal_evidence;
  execute 'set local role authenticated';
- perform public.command('submit_delivery',jsonb_build_object('station_id',sid,'id',delivery,'arrival_temp',32,'dips','[990]'::jsonb,'evidence_id',eid));
+ perform public.command('submit_delivery',jsonb_build_object('station_id',sid,'id',delivery,'arrival_temp',32,'dips','[990]'::jsonb,'evidence_id',eid,'seals_verified_intact',true,'arrival_seal_photo_id',seal_evidence));
  failed=false;begin perform public.command('submit_delivery',jsonb_build_object('station_id',sid,'id',delivery,'arrival_temp',32,'dips','[1000]'::jsonb,'evidence_id',eid));exception when others then failed=true;end;assert failed,'Submitted audit changed';
  failed=false;begin perform public.command('decant',jsonb_build_object('station_id',sid,'id',delivery));exception when others then failed=true;end;assert failed,'Unapproved decant accepted';
  perform set_config('request.jwt.claim.sub',owner_a::text,true);

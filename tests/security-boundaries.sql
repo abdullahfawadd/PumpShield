@@ -54,7 +54,7 @@ begin
 
  perform set_config('request.jwt.claim.sub',owner_a::text,true);
  shift=(public.command('open_shift',jsonb_build_object('station_id',sid,'name','Security QA shift'))->>'id')::uuid;
- delivery=(public.command('delivery',jsonb_build_object('station_id',sid,'tank_id',tank,'reference',gen_random_uuid(),'vehicle','QA-TRUCK','depot','QA depot','invoice',10000,'loading_temp',38,'chambers','[[{"mm":0,"liters":0},{"mm":1000,"liters":10000}]]'::jsonb))->>'id')::uuid;
+ delivery=(public.command('delivery',jsonb_build_object('station_id',sid,'tank_id',tank,'reference',gen_random_uuid(),'vehicle','QA-TRUCK','depot','QA depot','invoice',10000,'loading_temp',38,'delivery_challan_no','DC-QA','dispatch_dip_type','PROOF_DIP_MM','gantry_proof_dip_mm',500,'top_manhole_seals','QA-TOP','bottom_valve_seals','QA-BTM','chambers','[[{"mm":0,"liters":0},{"mm":1000,"liters":10000}]]'::jsonb))->>'id')::uuid;
  execute 'reset role';
  insert into public.evidence(id,workspace_id,station_id,uploaded_by,path,captured_at,sha256) values(e1,wa,sid,worker,wa||'/'||worker||'/'||e1,now(),repeat('a',64)),(e2,wa,sid,worker,wa||'/'||worker||'/'||e2,now(),repeat('b',64));
  failed=false;begin update public.nozzles set totalizer='NaN'::numeric where id=nozzle;exception when check_violation then failed=true;end;assert failed,'Storage constraint admitted NaN';
