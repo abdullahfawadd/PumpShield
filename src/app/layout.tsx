@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { Providers } from "./providers";
+import "@astryxdesign/core/astryx.css";
 import "./globals.css";
 import "./editorial.css";
 import "./login.css";
@@ -16,6 +17,7 @@ import "./dashboard-viz.css";
 import "./overview-tanks.css";
 import "./workspace-icon-alignment.css";
 import "./record-preview.css";
+import "./station-console.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 export const metadata: Metadata = {
@@ -49,7 +51,10 @@ export default function RootLayout({
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <Providers>{children}<Toaster position="bottom-right" richColors /></Providers>
+        <Providers>
+          {children}
+          <Toaster position="bottom-right" richColors />
+        </Providers>
       </body>
     </html>
   );

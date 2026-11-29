@@ -44,6 +44,7 @@ import { StationLocation } from "./station-location";
 import { StationOperations } from "./station-operations";
 import { DocumentCentre } from "./document-centre";
 import { DeliveryBoard } from "./delivery-board";
+import { OgraPredictor } from "./ogra-predictor";
 import { OwnerOverview } from "./owner-overview";
 import {
   getLatestTankReconciliation,
@@ -817,12 +818,13 @@ export function Workspace({
           {tab === "deliveries" && (
             <DeliveryBoard
               deliveries={deliveries.filter((d) =>
-                `${d.vehicle} ${d.reference}`
+                `${d.vehicle} ${d.reference} ${d.delivery_challan_no || ""}`
                   .toLowerCase()
                   .includes(search.toLowerCase()),
               )}
               owner={owner}
               onOpen={(id) => open("delivery_detail", id)}
+              onOrderAction={open}
               search={search}
               onSearchChange={setSearch}
             />
@@ -1061,6 +1063,15 @@ export function Workspace({
           )}
           {owner && tab === "stock" && (
             <>
+              <OgraPredictor
+                key={stationId}
+                tanks={tanks}
+                prices={data.prices.filter(
+                  (entry) => entry.station_id === stationId,
+                )}
+                snapshotAt={overviewSnapshotTime(data.snapshot_at, now)}
+                privateMode={privateMode}
+              />
               <div className="section-bar">
                 <h2>
                   Underground tanks <span>{tanks.length} configured</span>
@@ -1120,7 +1131,8 @@ export function Workspace({
                             title={t.calibration_document.name}
                             download
                           >
-                            <Download size={16} aria-hidden="true" /> Calibration file
+                            <Download size={16} aria-hidden="true" />{" "}
+                            Calibration file
                           </a>
                         )}
                         {reconciliation && (

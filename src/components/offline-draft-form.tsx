@@ -29,6 +29,7 @@ export function OfflineDraftForm({
     delivery || context.deliveries[0]?.id || "",
   );
   const [photos, setPhotos] = useState<Record<string, StoredEvidence>>({});
+  const [confirmedSeals, setConfirmedSeals] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [encodingPhotos, setEncodingPhotos] = useState(0);
@@ -41,10 +42,15 @@ export function OfflineDraftForm({
   }, []);
   const expired = now > Date.parse(context.expires_at);
   const selectedDelivery = context.deliveries.find((d) => d.id === deliveryId);
+  const sealCheckRequired = !!selectedDelivery?.delivery_challan_no;
+  const dipsUnlocked =
+    !sealCheckRequired ||
+    (confirmedSeals === deliveryId && !!photos.arrival_seals);
   const shiftReady =
     !!context.shift &&
     (kind !== "parchi" ||
-      Date.parse(context.shift.due_at) > now + (context.device_clock_offset_ms || 0));
+      Date.parse(context.shift.due_at) >
+        now + (context.device_clock_offset_ms || 0));
   async function photo(name: string, capture: CapturedEvidence) {
     setEncodingPhotos((count) => count + 1);
     try {
@@ -64,6 +70,7 @@ export function OfflineDraftForm({
       </span>
       <CameraCapture
         stationId={context.station.id}
+        stationName={context.station.name}
         workspaceId={context.workspace_id}
         value={photos[name]?.captureId}
         onLocalCapture={(c) => void photo(name, c)}
@@ -135,7 +142,8 @@ export function OfflineDraftForm({
             const form = e.currentTarget;
             try {
               const submittedAt = new Date().getTime();
-              const captureTime = submittedAt + (context.device_clock_offset_ms || 0);
+              const captureTime =
+                submittedAt + (context.device_clock_offset_ms || 0);
               const capturedAt = new Date(captureTime).toISOString();
               if (Date.parse(context.expires_at) <= submittedAt) {
                 throw new Error(
@@ -184,6 +192,12 @@ export function OfflineDraftForm({
                     (_, i) => Number(f.get(`dip_${i}`)),
                   ),
                   evidence_id: photoReference("temperature_and_dips"),
+                  ...(sealCheckRequired
+                    ? {
+                        seals_verified_intact: f.get("seals_intact") === "on",
+                        arrival_seal_photo_id: photoReference("arrival_seals"),
+                      }
+                    : {}),
                 };
                 title = `Arrival audit · ${selectedDelivery.reference}`;
               } else {
@@ -302,6 +316,7 @@ export function OfflineDraftForm({
                   value={deliveryId}
                   onChange={(e) => {
                     setDeliveryId(e.target.value);
+                    setConfirmedSeals("");
                     setPhotos({});
                   }}
                   required
@@ -314,35 +329,75 @@ export function OfflineDraftForm({
                   ))}
                 </select>
               </label>
-              <label>
-                Arrival fuel temperature (°C)
-                <input
-                  name="arrival_temp"
-                  type="number"
-                  min="-20"
-                  max="80"
-                  step=".1"
-                  required
-                />
-              </label>
-              {selectedDelivery &&
-                Array.from(
-                  { length: selectedDelivery.chamber_count },
-                  (_, i) => (
-                    <label key={i}>
-                      Chamber {i + 1} dip (mm)
-                      <input
-                        name={`dip_${i}`}
-                        type="number"
-                        min="0"
-                        max="20000"
-                        step=".1"
-                        required
-                      />
-                    </label>
-                  ),
-                )}
-              {capture("temperature_and_dips", "Temperature and chamber dips")}
+              {sealCheckRequired && selectedDelivery && (
+                <fieldset className="manifest-section">
+                  <legend>Verify arrival seals</legend>
+                  <p>
+                    Challan {selectedDelivery.delivery_challan_no} · Top{" "}
+                    {selectedDelivery.top_manhole_seals} · Bottom{" "}
+                    {selectedDelivery.bottom_valve_seals}
+                  </p>
+                  {selectedDelivery.gantry_proof_dip_mm != null && (
+                    <p>
+                      Gantry proof dip {selectedDelivery.gantry_proof_dip_mm} mm
+                    </p>
+                  )}
+                  <label className="seal-confirmation">
+                    <input
+                      type="checkbox"
+                      required
+                      name="seals_intact"
+                      checked={confirmedSeals === deliveryId}
+                      onChange={(event) =>
+                        setConfirmedSeals(
+                          event.target.checked ? deliveryId : "",
+                        )
+                      }
+                    />
+                    <span>
+                      All top and bottom seals match the manifest and are
+                      unbroken.
+                    </span>
+                  </label>
+                  {capture("arrival_seals", "Arrival seal photo")}
+                </fieldset>
+              )}
+              {dipsUnlocked && (
+                <>
+                  <label>
+                    Arrival fuel temperature (°C)
+                    <input
+                      name="arrival_temp"
+                      type="number"
+                      min="-20"
+                      max="80"
+                      step=".1"
+                      required
+                    />
+                  </label>
+                  {selectedDelivery &&
+                    Array.from(
+                      { length: selectedDelivery.chamber_count },
+                      (_, i) => (
+                        <label key={i}>
+                          Chamber {i + 1} dip (mm)
+                          <input
+                            name={`dip_${i}`}
+                            type="number"
+                            min="0"
+                            max="20000"
+                            step=".1"
+                            required
+                          />
+                        </label>
+                      ),
+                    )}
+                  {capture(
+                    "temperature_and_dips",
+                    "Temperature and chamber dips",
+                  )}
+                </>
+              )}
               <p className="fine-print">
                 Keep the tanker sealed until the owner approves the posted
                 audit.
@@ -457,7 +512,8 @@ export function OfflineDraftForm({
               busy ||
               encodingPhotos > 0 ||
               ((kind === "parchi" || kind === "close_shift") && !shiftReady) ||
-              (kind === "submit_delivery" && !selectedDelivery)
+              (kind === "submit_delivery" &&
+                (!selectedDelivery || !dipsUnlocked))
             }
           >
             <Plus size={17} />

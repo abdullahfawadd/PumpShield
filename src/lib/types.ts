@@ -59,7 +59,33 @@ export type Delivery = {
   beta: number;
   chambers: { mm: number; liters: number }[][];
   chamber_count?: number;
-  status: "dispatched" | "submitted" | "approved" | "decanted";
+  status:
+    | "dispatched"
+    | "submitted"
+    | "approved"
+    | "decanted"
+    | "archived"
+    | "voided";
+  delivery_challan_no?: string | null;
+  gantry_density?: number | null;
+  gantry_slip_url?: string | boolean | null;
+  dispatch_dip_type?: "PROOF_DIP_MM" | "DEPOT_SLIP_PHOTO" | null;
+  gantry_proof_dip_mm?: number | null;
+  depot_dip_slip_url?: string | boolean | null;
+  top_manhole_seals?: string | null;
+  bottom_valve_seals?: string | null;
+  dispatch_seal_photo_url?: string | boolean | null;
+  seals_verified_intact?: boolean | null;
+  arrival_seal_photo_id?: string | null;
+  driver_name?: string | null;
+  driver_phone?: string | null;
+  void_reason?: string | null;
+  voided_at?: string | null;
+  voided_by?: string | null;
+  tracking_state?: "waiting" | "live" | "stale" | "stop" | "expired" | null;
+  tracking_latitude?: number | null;
+  tracking_longitude?: number | null;
+  tracking_shareable?: boolean;
   measured: number | null;
   allowance: number | null;
   shortage: number | null;

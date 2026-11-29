@@ -18,6 +18,7 @@ import { deliveryStageLabel } from "@/lib/delivery-stages";
 import { date, number } from "@/lib/utils";
 import { useMobileLayout } from "@/lib/use-mobile-layout";
 import { RecordPreviewLink } from "./record-preview";
+import { DeliverySignal } from "./delivery-signal";
 const stages = [
   {
     id: "dispatched",
@@ -35,6 +36,10 @@ const stages = [
     id: "decanted",
     icon: CheckCircle2,
   },
+  {
+    id: "voided",
+    icon: LockKeyhole,
+  },
 ] as const;
 function deliveryAction(status: Delivery["status"], owner: boolean) {
   switch (status) {
@@ -46,18 +51,22 @@ function deliveryAction(status: Delivery["status"], owner: boolean) {
       return "Confirm receipt";
     case "decanted":
       return "View receipt";
+    case "voided":
+      return "View voided order";
   }
 }
 export function DeliveryBoard({
   deliveries,
   owner,
   onOpen,
+  onOrderAction,
   search,
   onSearchChange,
 }: {
   deliveries: Delivery[];
   owner: boolean;
   onOpen: (id: string) => void;
+  onOrderAction: (type: string, id: string) => void;
   search: string;
   onSearchChange: (query: string) => void;
 }) {
@@ -67,14 +76,37 @@ export function DeliveryBoard({
   const [view, setView] = useState<"auto" | "board" | "list">("auto");
   const mobile = useMobileLayout();
   const layout = view === "auto" ? (mobile ? "list" : "board") : view;
-  const visible = deliveries.filter(
-    (d) => filter === "all" || d.status === filter,
+  const visible = deliveries.filter((d) =>
+    filter === "all"
+      ? !["archived", "voided"].includes(d.status)
+      : d.status === filter,
   );
+  function menu(d: Delivery) {
+    if (!owner || !["dispatched", "submitted", "approved"].includes(d.status))
+      return null;
+    const archive = d.status === "dispatched";
+    return (
+      <details className="delivery-order-menu">
+        <summary aria-label={`Order actions for ${d.vehicle}`}>⋯</summary>
+        <button
+          type="button"
+          className="text-danger"
+          onClick={() =>
+            onOrderAction(archive ? "archive_delivery" : "void_delivery", d.id)
+          }
+        >
+          {archive ? "Delete order" : "Void order"}
+        </button>
+      </details>
+    );
+  }
   function move(id: string, target: string) {
     setDrag(null);
     setOver(null);
     const d = deliveries.find((d) => d.id === id);
     if (!d || d.status === target) return;
+    if (target === "voided" || d.status === "voided" || d.status === "decanted")
+      return;
     const current = stages.findIndex((s) => s.id === d.status),
       next = stages.findIndex((s) => s.id === target);
     if (next !== current + 1) {
@@ -107,7 +139,7 @@ export function DeliveryBoard({
             <Search size={16} aria-hidden="true" />
             <input
               type="search"
-              placeholder="Search vehicle or reference"
+              placeholder="Search vehicle, challan or reference"
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
               aria-label="Search deliveries"
@@ -119,11 +151,13 @@ export function DeliveryBoard({
             onChange={(e) => setFilter(e.target.value)}
           >
             <option value="all">All stages</option>
-            {stages.map((s) => (
-              <option value={s.id} key={s.id}>
-                {deliveryStageLabel(s.id)}
-              </option>
-            ))}
+            {stages
+              .filter((s) => owner || s.id !== "voided")
+              .map((s) => (
+                <option value={s.id} key={s.id}>
+                  {deliveryStageLabel(s.id)}
+                </option>
+              ))}
           </select>
           <div
             className="view-toggle"
@@ -172,7 +206,9 @@ export function DeliveryBoard({
           tabIndex={0}
         >
           {stages
-            .filter((s) => filter === "all" || s.id === filter)
+            .filter((s) =>
+              filter === "all" ? s.id !== "voided" : s.id === filter,
+            )
             .map((s) => {
               const cards = deliveries.filter((d) => d.status === s.id);
               return (
@@ -202,7 +238,11 @@ export function DeliveryBoard({
                     {cards.map((d) => (
                       <article
                         key={d.id}
-                        draggable={d.status !== "decanted"}
+                        draggable={[
+                          "dispatched",
+                          "submitted",
+                          "approved",
+                        ].includes(d.status)}
                         onDragStart={(e) => {
                           e.dataTransfer.effectAllowed = "move";
                           e.dataTransfer.setData("text/plain", d.id);
@@ -215,13 +255,22 @@ export function DeliveryBoard({
                         className="movement-card"
                       >
                         <div className="movement-card-top">
-                          <span>{d.reference}</span>
-                          {d.status !== "decanted" && (
+                          <span>{d.delivery_challan_no || d.reference}</span>
+                          {menu(d)}
+                          {!owner && d.status !== "decanted" && (
                             <GripVertical size={15} aria-hidden="true" />
                           )}
                         </div>
                         <h3 className="movement-card-title">{d.vehicle}</h3>
                         <p className="board-route">{d.depot}</p>
+                        {owner && (
+                          <DeliverySignal
+                            delivery={d}
+                            onTrack={() =>
+                              onOrderAction("delivery_tracking", d.id)
+                            }
+                          />
+                        )}
                         <div className="board-metadata">
                           {owner && (
                             <span className="board-invoice">
@@ -275,7 +324,7 @@ export function DeliveryBoard({
                 <div className="delivery-list-identity">
                   <h3>{d.vehicle}</h3>
                   <p>
-                    {d.reference} · {d.depot}
+                    {d.delivery_challan_no || d.reference} · {d.depot}
                   </p>
                 </div>
                 <div className="delivery-list-meta">
@@ -284,7 +333,14 @@ export function DeliveryBoard({
                     {deliveryStageLabel(stage.id)}
                   </span>
                   <time dateTime={d.created_at}>{date(d.created_at)}</time>
+                  {menu(d)}
                 </div>
+                {owner && (
+                  <DeliverySignal
+                    delivery={d}
+                    onTrack={() => onOrderAction("delivery_tracking", d.id)}
+                  />
+                )}
                 {owner && (
                   <div className="delivery-list-quantity">
                     <strong>{number(d.invoice)}</strong>
@@ -293,7 +349,7 @@ export function DeliveryBoard({
                 )}
                 <button
                   type="button"
-                  className={`button ${d.status === "decanted" ? "button-secondary" : "button-primary"}`}
+                  className={`button ${["decanted", "voided"].includes(d.status) ? "button-secondary" : "button-primary"}`}
                   onClick={() => onOpen(d.id)}
                 >
                   {deliveryAction(d.status, owner)}

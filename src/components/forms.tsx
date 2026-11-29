@@ -36,6 +36,9 @@ export function Field({
     <label>
       {label}
       <input
+        className={
+          type === "datetime-local" ? "max-w-full box-border" : undefined
+        }
         name={name}
         type={type}
         inputMode={type === "number" ? "decimal" : undefined}
@@ -88,6 +91,7 @@ export function ActionForm({
   children,
   onDone,
   submit = "Save changes",
+  submitVariant = "default",
 }: {
   op: string;
   base?: Record<string, unknown>;
@@ -97,6 +101,7 @@ export function ActionForm({
   children: React.ReactNode;
   onDone: () => void;
   submit?: string;
+  submitVariant?: "default" | "destructive";
 }) {
   const offline = useWorkspaceOffline();
   const request = useRef<{
@@ -166,7 +171,12 @@ export function ActionForm({
           {error}
         </p>
       )}
-      <Button disabled={busy || disabled} type="submit" className="full-width">
+      <Button
+        disabled={busy || disabled}
+        type="submit"
+        variant={submitVariant}
+        className="full-width"
+      >
         {busy && <Loader2 size={16} className="spin" />}
         {busy ? "Saving…" : disconnected ? "Save on this device" : submit}
       </Button>

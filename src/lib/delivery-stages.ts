@@ -8,6 +8,8 @@ export const DELIVERY_STAGES = [
 ] as const satisfies readonly { status: Delivery["status"]; label: string }[];
 
 export function deliveryStageLabel(status: Delivery["status"]) {
+  if (status === "archived") return "Deleted";
+  if (status === "voided") return "Voided";
   return (
     DELIVERY_STAGES.find((stage) => stage.status === status)?.label ?? status
   );

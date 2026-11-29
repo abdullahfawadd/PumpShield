@@ -39,6 +39,12 @@ import { vehicleCredential } from "@/lib/vehicle-credential";
 import { ContractorTracking } from "./tracking";
 import { RecordPreviewLink } from "./record-preview";
 import { TankSetupForm } from "./tank-setup-form";
+import {
+  DispatchManifestFields,
+  DispatchManifestSummary,
+  dispatchManifest,
+  submitDispatch,
+} from "./dispatch-manifest";
 export type Modal = { type: string; id?: string };
 const names: Record<string, string> = {
   station: "Add station",
@@ -50,6 +56,9 @@ const names: Record<string, string> = {
   revoke: "Revoke Munshi access",
   delivery: "New delivery",
   delivery_detail: "Delivery verification",
+  archive_delivery: "Delete delivery order",
+  void_delivery: "Void delivery order",
+  delivery_tracking: "Driver GPS & sharing",
   open_shift: "Open shift",
   close_shift: "Close shift",
   shift_detail: "Shift reconciliation",
@@ -292,7 +301,9 @@ export function WorkflowDialog({
           base={base}
           onDone={onDone}
           submit="Create dispatch"
+          submitOnline={submitDispatch}
           transform={(form) => ({
+            ...dispatchManifest(form),
             reference: form.get("reference"),
             vehicle: form.get("vehicle"),
             depot: form.get("depot"),
@@ -337,6 +348,7 @@ export function WorkflowDialog({
               max={80}
             />
           </div>
+          <DispatchManifestFields />
           <fieldset className="delivery-chambers">
             <legend>Chamber calibration</legend>
             <label>
@@ -372,6 +384,49 @@ export function WorkflowDialog({
           onReviewTank={onReviewTank}
         />
       )}
+      {modal.type === "delivery_tracking" && owner && d && (
+        <ContractorTracking
+          deliveryId={d.id}
+          dispatched={d.status === "dispatched"}
+          station={data.stations.find((s) => s.id === stationId)}
+        />
+      )}
+      {owner &&
+        d &&
+        ((modal.type === "archive_delivery" && d.status === "dispatched") ||
+          (modal.type === "void_delivery" &&
+            ["submitted", "approved"].includes(d.status))) && (
+          <ActionForm
+            op={modal.type}
+            base={{ ...base, id: d.id }}
+            onDone={onDone}
+            submit={
+              modal.type === "archive_delivery" ? "Delete order" : "Void order"
+            }
+            submitVariant="destructive"
+          >
+            <p>
+              {d.vehicle} · {d.delivery_challan_no || d.reference}
+            </p>
+            <p>
+              {modal.type === "archive_delivery"
+                ? "This removes the dispatch from Deliveries and closes its driver link. Tank stock will stay the same."
+                : "This closes the order before stock receipt and retains the arrival evidence for review."}
+            </p>
+            {modal.type === "void_delivery" && (
+              <label>
+                Reason for voiding{" "}
+                <textarea
+                  name="void_reason"
+                  required
+                  minLength={3}
+                  maxLength={500}
+                  rows={3}
+                />
+              </label>
+            )}
+          </ActionForm>
+        )}
       {modal.type === "open_shift" && (
         <ActionForm
           op="open_shift"
@@ -679,7 +734,14 @@ function DeliveryDetail({
   onReviewTank: (id: string) => void;
 }) {
   const [evidence, setEvidence] = useState("");
+  const [sealPhoto, setSealPhoto] = useState("");
+  const [sealsIntact, setSealsIntact] = useState(false);
   const [trackingMounted, setTrackingMounted] = useState(false);
+  const stationName = data.stations.find(
+    (station) => station.id === stationId,
+  )?.name;
+  const sealCheckRequired = !!d.delivery_challan_no;
+  const dipsUnlocked = !sealCheckRequired || (sealsIntact && !!sealPhoto);
   const chamberCount = d.chamber_count || d.chambers?.length || 1;
   const tank = data.tanks.find((t) => t.id === d.tank_id);
   const measured = d.measured;
@@ -707,6 +769,11 @@ function DeliveryDetail({
         </span>
         <div>
           <h2>{d.vehicle}</h2>
+          {d.delivery_challan_no && (
+            <p>
+              <strong>Challan {d.delivery_challan_no}</strong>
+            </p>
+          )}
           <p>
             {d.reference} · {d.depot}
           </p>
@@ -720,6 +787,14 @@ function DeliveryDetail({
           {deliveryStageLabel(d.status)}
         </span>
       </div>
+      {d.status === "voided" && (
+        <div className="notice warning">
+          <span>
+            Voided{d.voided_at ? ` ${date(d.voided_at)} PKT` : ""} ·{" "}
+            {d.void_reason}
+          </span>
+        </div>
+      )}
       {d.measurement?.offline_request_id && (
         <div className="notice warning">
           Recorded on device{" "}
@@ -727,39 +802,51 @@ function DeliveryDetail({
           Review the saved photo time and location before approving.
         </div>
       )}
-      <ol
-        className="delivery-progress"
-        aria-label="Delivery verification progress"
-      >
-        {[
-          ["dispatched", "Dispatch"],
-          ["submitted", "Arrival audit"],
-          ["approved", "Owner approval"],
-          ["decanted", "Stock received"],
-        ].map(([status, label], index, all) => {
-          const completed = all.findIndex(([value]) => value === d.status);
-          const current = completed + 1;
-          const complete = index <= completed;
-          return (
-            <li
-              key={status}
-              aria-current={index === current ? "step" : undefined}
-              className={
-                complete ? "complete" : index === current ? "current" : ""
-              }
-            >
-              <span>{complete ? <Check size={13} /> : index + 1}</span>
-              {label}
-            </li>
-          );
-        })}
-      </ol>
+      {d.status !== "voided" && (
+        <ol
+          className="delivery-progress"
+          aria-label="Delivery verification progress"
+        >
+          {[
+            ["dispatched", "Dispatch"],
+            ["submitted", "Arrival audit"],
+            ["approved", "Owner approval"],
+            ["decanted", "Stock received"],
+          ].map(([status, label], index, all) => {
+            const completed = all.findIndex(([value]) => value === d.status);
+            const current = completed + 1;
+            const complete = index <= completed;
+            return (
+              <li
+                key={status}
+                aria-current={index === current ? "step" : undefined}
+                className={
+                  complete ? "complete" : index === current ? "current" : ""
+                }
+              >
+                <span>{complete ? <Check size={13} /> : index + 1}</span>
+                {label}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <DispatchManifestSummary delivery={d} />
+      {d.arrival_seal_photo_id && (
+        <div className="manifest-links">
+          <EvidenceLink
+            id={d.arrival_seal_photo_id}
+            label="View arrival seal photo"
+          />
+        </div>
+      )}
       {d.status === "dispatched" && (
         <ActionForm
           op="submit_delivery"
           base={{ station_id: stationId, id: d.id }}
           onDone={onDone}
           submit="Submit arrival audit"
+          disabled={!dipsUnlocked}
           transform={(f) => {
             if (!evidence)
               throw new Error(
@@ -771,35 +858,76 @@ function DeliveryDetail({
                 Number(f.get(`dip_${i}`)),
               ),
               evidence_id: evidence,
+              ...(sealCheckRequired
+                ? {
+                    seals_verified_intact: sealsIntact,
+                    arrival_seal_photo_id: sealPhoto,
+                  }
+                : {}),
             };
           }}
         >
-          <Field
-            label="Pump arrival temperature (°C)"
-            name="arrival_temp"
-            type="number"
-            min={-20}
-            max={80}
-          />
-          <div className="form-grid">
-            {Array.from({ length: chamberCount }, (_, i) => (
-              <Field
-                key={i}
-                label={`Chamber ${i + 1} dip (mm)`}
-                name={`dip_${i}`}
-                type="number"
-                min={0}
+          {sealCheckRequired && (
+            <fieldset className="manifest-section">
+              <legend>Verify arrival seals</legend>
+              <label className="seal-confirmation">
+                <input
+                  type="checkbox"
+                  checked={sealsIntact}
+                  onChange={(event) => setSealsIntact(event.target.checked)}
+                />
+                <span>
+                  All top and bottom seals match the manifest and are unbroken.
+                </span>
+              </label>
+              <CameraCapture
+                stationId={stationId}
+                stationName={stationName}
+                workspaceId={data.member!.workspace_id}
+                queueField
+                value={sealPhoto}
+                onCapture={setSealPhoto}
+                label="Capture arrival seals"
               />
-            ))}
-          </div>
-          <CameraCapture
-            stationId={stationId}
-            workspaceId={data.member!.workspace_id}
-            queueField
-            value={evidence}
-            onCapture={setEvidence}
-            label="Capture thermometer & dip evidence"
-          />
+              {!dipsUnlocked && (
+                <p className="fine-print">
+                  Confirm the serials and capture the seals to unlock arrival
+                  readings.
+                </p>
+              )}
+            </fieldset>
+          )}
+          {dipsUnlocked && (
+            <>
+              <Field
+                label="Pump arrival temperature (°C)"
+                name="arrival_temp"
+                type="number"
+                min={-20}
+                max={80}
+              />
+              <div className="form-grid">
+                {Array.from({ length: chamberCount }, (_, i) => (
+                  <Field
+                    key={i}
+                    label={`Chamber ${i + 1} dip (mm)`}
+                    name={`dip_${i}`}
+                    type="number"
+                    min={0}
+                  />
+                ))}
+              </div>
+              <CameraCapture
+                stationId={stationId}
+                workspaceId={data.member!.workspace_id}
+                stationName={stationName}
+                queueField
+                value={evidence}
+                onCapture={setEvidence}
+                label="Capture thermometer & dip evidence"
+              />
+            </>
+          )}
           <div className="notice">
             Do not unload until the owner reviews and approves this audit.
             Submitted measurements cannot be edited.
@@ -981,6 +1109,9 @@ function CloseShift({
 }) {
   const [photos, setPhotos] = useState<Record<string, string>>({});
   const [posPhoto, setPosPhoto] = useState("");
+  const stationName = data.stations.find(
+    (station) => station.id === stationId,
+  )?.name;
   const tanks = data.tanks.filter((t) => t.station_id === stationId);
   const nozzles = shift.opening.nozzles;
   return (
@@ -1054,6 +1185,7 @@ function CloseShift({
           </div>
           <CameraCapture
             stationId={stationId}
+            stationName={stationName}
             workspaceId={data.member!.workspace_id}
             value={photos[n.id]}
             onCapture={(id) => setPhotos((prev) => ({ ...prev, [n.id]: id }))}
@@ -1076,6 +1208,7 @@ function CloseShift({
           />
           <CameraCapture
             stationId={stationId}
+            stationName={stationName}
             workspaceId={data.member!.workspace_id}
             value={photos[t.id]}
             onCapture={(id) => setPhotos((prev) => ({ ...prev, [t.id]: id }))}
@@ -1101,6 +1234,7 @@ function CloseShift({
       </div>
       <CameraCapture
         stationId={stationId}
+        stationName={stationName}
         workspaceId={data.member!.workspace_id}
         value={posPhoto}
         onCapture={setPosPhoto}

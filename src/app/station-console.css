@@ -1,0 +1,410 @@
+.app-shell {
+  --console-forest: #18392d;
+  --console-orange: #974313;
+  --console-paper: #f5f6f0;
+  --console-line: #d1dbd1;
+  --console-ink: #172b22;
+  --background: var(--console-paper);
+}
+
+.app-shell .overview-studio {
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.app-shell .overview-studio .overview-card {
+  border-color: var(--console-line);
+  border-radius: 18px;
+  box-shadow: 0 8px 22px #18392d08;
+}
+
+.app-shell .overview-current-shift {
+  border-radius: 17px;
+  background-color: var(--console-forest);
+  background-image: radial-gradient(
+    ellipse at 94% 8%,
+    #36634a 0,
+    transparent 62%
+  );
+}
+
+.app-shell .overview-workload {
+  border-radius: 17px;
+  border-color: var(--console-line);
+}
+
+.app-shell .overview-section-title h2 {
+  font-weight: 670;
+  letter-spacing: -0.035em;
+}
+
+.app-shell .overview-stock .tank-vessel-picker {
+  gap: 9px;
+}
+
+.app-shell .overview-stock .tank-vessel-option {
+  --tank-color: #146248;
+  border-radius: 13px;
+  min-height: 154px;
+  padding: 10px;
+  background: #f8faf6;
+  transition:
+    border-color 140ms,
+    background-color 140ms;
+}
+
+.app-shell .overview-stock .tank-vessel-option.grade-hsd {
+  --tank-color: #97501d;
+}
+.app-shell .overview-stock .tank-vessel-option.grade-hobc {
+  --tank-color: #604982;
+}
+.app-shell .overview-stock .tank-vessel-option[aria-pressed="true"] {
+  background: var(--tank-tint);
+  border-color: var(--tank-color);
+}
+
+.app-shell .tank-vessel-graphic {
+  width: min(100%, 164px);
+  height: clamp(53px, 6vw, 77px);
+  margin-block: 5px;
+}
+
+.app-shell .tank-vessel-graphic::before,
+.app-shell .tank-vessel-graphic::after {
+  position: absolute;
+  z-index: 0;
+  bottom: 1px;
+  width: 16%;
+  height: 13%;
+  border-radius: 2px;
+  background: #82968a;
+  content: "";
+}
+.app-shell .tank-vessel-graphic::before {
+  left: 17%;
+}
+.app-shell .tank-vessel-graphic::after {
+  right: 22%;
+}
+.app-shell .tank-vessel-shell {
+  z-index: 1;
+  inset: 2px 12px 6px 1px;
+  border-radius: 500px;
+  border-color: #8da395;
+  background: linear-gradient(175deg, #fff, #ecf1ea 54%, #d4e1d7);
+}
+.app-shell .tank-vessel-shell::before {
+  inset: 0;
+  height: auto;
+  border: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    #fff3,
+    transparent 23%,
+    #fff1 57%,
+    #18392d12
+  );
+  pointer-events: none;
+}
+.app-shell .tank-vessel-shell[data-full="true"]::before {
+  background: #ffffff15;
+}
+.app-shell .tank-vessel-liquid {
+  background: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--tank-color) 84%, #162d24),
+    var(--tank-color) 42%,
+    color-mix(in srgb, var(--tank-color) 90%, #162d24)
+  );
+}
+.app-shell .tank-vessel-liquid::before {
+  height: 2px;
+  border-radius: 0;
+  border: 0;
+  background: #fff6;
+}
+.app-shell .tank-vessel-scale {
+  inset: 3px 0 6px auto;
+}
+
+.ogra-console {
+  display: grid;
+  grid-template-columns: minmax(235px, 0.85fr) minmax(0, 1.5fr);
+  margin-bottom: 21px;
+  overflow: hidden;
+  border: 1px solid var(--console-line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--console-ink);
+}
+.ogra-readout,
+.ogra-assumptions {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 28px);
+}
+.ogra-readout {
+  background: #18392d;
+  color: #f6faf4;
+}
+.ogra-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #bfdec7;
+  font-size: 13px;
+}
+.ogra-readout h2 {
+  color: #f6faf4;
+  font-size: clamp(22px, 3vw, 34px);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+}
+.ogra-readout p,
+.ogra-decision span {
+  color: #dbeae0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ogra-readout dl,
+.manifest-summary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: 12px;
+}
+.ogra-readout dt {
+  color: #bfdec7;
+  font-size: 12px;
+}
+.ogra-readout dd,
+.ogra-results strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.ogra-decision {
+  display: grid;
+  gap: 3px;
+  padding: 11px 13px;
+  border: 1px solid #628371;
+  border-radius: 11px;
+}
+.ogra-decision[data-decision="maximize"] {
+  background: #daf4de;
+  border-color: transparent;
+  color: #153c27;
+}
+.ogra-decision[data-decision="hold"] {
+  background: #ffedcd;
+  border-color: transparent;
+  color: #713809;
+}
+.ogra-decision[data-decision="maximize"] span,
+.ogra-decision[data-decision="hold"] span {
+  color: inherit;
+}
+.ogra-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(142px, 100%), 1fr));
+  gap: 12px;
+}
+.ogra-assumptions label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 560;
+}
+.ogra-assumptions label small {
+  color: var(--text-secondary);
+  font-weight: 450;
+  white-space: nowrap;
+}
+.ogra-assumptions input,
+.ogra-assumptions select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+}
+.ogra-results {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 14px;
+  border-top: 1px solid var(--console-line);
+  padding-top: 10px;
+  font-size: 13px;
+}
+
+.manifest-section,
+.manifest-summary {
+  min-width: 0;
+  display: grid;
+  gap: 13px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f5f8f3;
+}
+.manifest-section legend {
+  padding-inline: 6px;
+  font-size: 14px;
+  font-weight: 680;
+}
+.manifest-choice,
+.manifest-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.manifest-summary dt {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.manifest-summary dd {
+  font-size: 14px;
+  font-weight: 630;
+  overflow-wrap: anywhere;
+}
+.manifest-links a,
+.delivery-signal-actions a,
+.delivery-signal-actions button {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 620;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 38px;
+  text-underline-offset: 3px;
+}
+.manifest-links a:hover,
+.delivery-signal-actions a:hover,
+.delivery-signal-actions button:hover {
+  text-decoration: underline;
+}
+.dispatch-proof-input {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.dispatch-proof-input input {
+  min-width: 0;
+  max-width: 100%;
+}
+.dispatch-proof-input > button {
+  justify-self: start;
+}
+.dispatch-proof-input > input[hidden] {
+  display: none;
+}
+.dispatch-proof-input img {
+  display: block;
+  width: 110px;
+  height: 76px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.form-stack .seal-confirmation,
+.seal-confirmation {
+  display: flex;
+  flex-direction: row;
+  align-items: start;
+  min-height: 44px;
+  gap: 9px;
+  font-size: 14px;
+}
+.seal-confirmation input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  flex: none;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+.delivery-order-menu {
+  position: relative;
+  margin-inline-start: auto;
+}
+.delivery-order-menu summary {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  font-size: 21px;
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none;
+}
+.delivery-order-menu summary::-webkit-details-marker {
+  display: none;
+}
+.delivery-order-menu button {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  top: 100%;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 7px 20px #172b2229;
+  white-space: nowrap;
+}
+.delivery-signal {
+  display: grid;
+  gap: 2px;
+  margin-block: 5px;
+}
+.delivery-signal-status {
+  justify-self: start;
+  max-width: 100%;
+}
+.delivery-signal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.delivery-list-card .delivery-signal {
+  grid-column: 1 / -1;
+}
+.form-stack input[type="datetime-local"] {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 690px) {
+  .ogra-console {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ogra-assumptions,
+  .ogra-readout {
+    gap: 11px;
+  }
+  .manifest-links a,
+  .delivery-signal-actions a,
+  .delivery-signal-actions button,
+  .delivery-order-menu summary {
+    min-height: 44px;
+  }
+  .app-shell .overview-stock .tank-vessel-option {
+    min-height: 128px;
+    padding: 7px;
+  }
+}
+@media (max-width: 360px) {
+  .app-shell .overview-stock .tank-vessel-picker[data-count="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .overview-stock .tank-vessel-option {
+    transition: none;
+  }
+}

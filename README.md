@@ -73,7 +73,7 @@ The thermal result is a calculated commercial claim for review, not a legal dete
 
 Shift deadlines occur at the earliest of 12 hours, midnight PKT, or a scheduled price change. Late submissions are flagged; the app does not invent historical readings. All volumes and revenue refer to recorded measurements. Dashboard detail lists use the most recent 200 workspace records; exports cover the loaded register.
 
-Before a business-critical rollout, connect production SMTP for unrestricted staff confirmation/recovery emails, configure backup retention and monitoring, verify charts and measurement procedures, and perform a supervised station acceptance run. Supabase's default SMTP may restrict recipients. Leaked-password screening depends on your Supabase plan/settings.
+Before a business-critical rollout, connect production SMTP for unrestricted staff confirmation and recovery emails, verify charts and measurement procedures, and perform a supervised station acceptance run. See the [production readiness and recovery runbook](docs/production-readiness.md) for hosted findings, backups and storage recovery.
 
 See [security controls](SECURITY.md) and [screen-by-screen design references](docs/design-references.md).
 

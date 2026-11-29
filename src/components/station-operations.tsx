@@ -352,6 +352,8 @@ export function StationOperations({
       ? deliveryLinks.filter(
           (d) =>
             d.grade === item.grade &&
+            d.status !== "archived" &&
+            d.status !== "voided" &&
             (!d.linked_work_id || d.linked_work_id === item.id),
         )
       : [];
@@ -720,7 +722,11 @@ export function StationOperations({
             </label>
             <label>
               Due at (PKT)
-              <input type="datetime-local" name="due_at" />
+              <input
+                type="datetime-local"
+                name="due_at"
+                className="max-w-full box-border"
+              />
             </label>
           </div>
           {kind === "indent" && (

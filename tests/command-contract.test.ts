@@ -33,6 +33,11 @@ describe("operation-specific command boundary", () => {
           depot: "Keamari",
           invoice: "40000",
           loading_temp: "38.0",
+          delivery_challan_no: "DC-QA-1",
+          dispatch_dip_type: "PROOF_DIP_MM",
+          gantry_proof_dip_mm: "1100.5",
+          top_manhole_seals: "QA-TOP",
+          bottom_valve_seals: "QA-BOTTOM",
           chambers: [
             [
               { mm: 0, liters: 0 },

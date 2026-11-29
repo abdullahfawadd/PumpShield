@@ -65,7 +65,11 @@ export function ParchiForm({
   const shift = data.shifts.find(
     (s) => s.station_id === stationId && s.status === "open",
   );
-  if (!shift || Date.parse(shift.due_at) <= now + (offline?.context?.device_clock_offset_ms || 0))
+  if (
+    !shift ||
+    Date.parse(shift.due_at) <=
+      now + (offline?.context?.device_clock_offset_ms || 0)
+  )
     return (
       <div role="status" className="notice warning">
         <div>
@@ -217,6 +221,9 @@ export function ParchiForm({
           />
           <CameraCapture
             stationId={stationId}
+            stationName={
+              data.stations.find((station) => station.id === stationId)?.name
+            }
             workspaceId={data.member!.workspace_id}
             value={evidence}
             onCapture={setEvidence}

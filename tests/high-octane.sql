@@ -64,12 +64,12 @@ begin
   assert exists(select 1 from jsonb_array_elements(snapshot->'prices') p where p->>'grade'='HOBC' and (p->>'price')::numeric=330),'High Octane rate not isolated in snapshot';
   delivery_id=(public.command('delivery',jsonb_build_object('station_id',sid,'tank_id',qa_tanks[3],
     'reference','HOBC-'||gen_random_uuid(),'vehicle','TANKER-QA','depot','Synthetic depot','invoice',5000,
-    'loading_temp',30,'chambers','[[{"mm":0,"liters":0},{"mm":1000,"liters":10000}]]'::jsonb))->>'id')::uuid;
+    'loading_temp',30,'delivery_challan_no','DC-QA','dispatch_dip_type','PROOF_DIP_MM','gantry_proof_dip_mm',500,'top_manhole_seals','QA-TOP','bottom_valve_seals','QA-BTM','chambers','[[{"mm":0,"liters":0},{"mm":1000,"liters":10000}]]'::jsonb))->>'id')::uuid;
   assert (select price from public.deliveries where id=delivery_id)=330,'Delivery used another grade rate';
   assert (select beta from public.deliveries where id=delivery_id)=0.00117,'Delivery used another grade coefficient';
   overflow_delivery=(public.command('delivery',jsonb_build_object('station_id',sid,'tank_id',qa_tanks[2],
     'reference','HSD-CAPACITY-'||gen_random_uuid(),'vehicle','TANKER-QA','depot','Synthetic depot','invoice',21000,
-    'loading_temp',30,'chambers','[[{"mm":0,"liters":0},{"mm":2200,"liters":22000}]]'::jsonb))->>'id')::uuid;
+    'loading_temp',30,'delivery_challan_no','DC-QA','dispatch_dip_type','PROOF_DIP_MM','gantry_proof_dip_mm',500,'top_manhole_seals','QA-TOP','bottom_valve_seals','QA-BTM','chambers','[[{"mm":0,"liters":0},{"mm":2200,"liters":22000}]]'::jsonb))->>'id')::uuid;
   indent_id=(public.ops_command('create',jsonb_build_object('station_id',sid,'kind','indent',
     'title','Request High Octane','supplier','QA supplier','grade','HOBC','liters',5000,'assigned_to',staff_id))->>'id')::uuid;
   perform public.ops_command('transition',jsonb_build_object('id',indent_id,'expected_status','requested','status','approved'));
@@ -95,7 +95,7 @@ begin
   assert not(snapshot ? 'prices'),'Offline context exposed prices';
   assert public.field('vehicle_lookup',jsonb_build_object('station_id',sid,'token',hobc_token))->>'grade'='HOBC','Pass lookup lost High Octane grade';
   execute 'reset role';
-  for i in 1..12 loop
+  for i in 1..14 loop
     insert into public.evidence(workspace_id,station_id,uploaded_by,path,captured_at,sha256,offline)
     values(wid,sid,staff_id,'qa/'||gen_random_uuid(),now(),encode(extensions.digest(i::text,'sha256'),'hex'),i=4)
     returning id into record_id;
@@ -103,9 +103,9 @@ begin
   end loop;
   execute 'set local role authenticated';
   perform public.command('submit_delivery',jsonb_build_object('station_id',sid,'id',delivery_id,
-    'arrival_temp',30,'dips','[500]'::jsonb,'evidence_id',evidence[1]));
+    'arrival_temp',30,'dips','[500]'::jsonb,'evidence_id',evidence[1],'seals_verified_intact',true,'arrival_seal_photo_id',evidence[13]));
   perform public.command('submit_delivery',jsonb_build_object('station_id',sid,'id',overflow_delivery,
-    'arrival_temp',30,'dips','[2100]'::jsonb,'evidence_id',evidence[12]));
+    'arrival_temp',30,'dips','[2100]'::jsonb,'evidence_id',evidence[12],'seals_verified_intact',true,'arrival_seal_photo_id',evidence[14]));
   failed=false;
   begin
     perform public.ops_command('transition',jsonb_build_object('id',indent_id,'expected_status','dispatched','status','received'));

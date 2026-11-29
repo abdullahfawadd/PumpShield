@@ -3,7 +3,15 @@ import { serverDb } from "@/lib/supabase/server";
 import { z } from "zod";
 import { readSameOriginJson } from "../read-json-request";
 const schema = z.object({
-  op: z.enum(["create", "read", "revoke", "status", "ping"]),
+  op: z.enum([
+    "create",
+    "read",
+    "revoke",
+    "status",
+    "ping",
+    "share",
+    "configure",
+  ]),
   p: z.record(z.string(), z.unknown()),
 });
 export async function POST(request: Request) {
