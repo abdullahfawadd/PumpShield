@@ -23,6 +23,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
+  Sun,
   Plus,
   Settings2,
   ShieldCheck,
@@ -76,6 +78,10 @@ import { Button } from "./ui/button";
 import { Dialog } from "./ui/dialog";
 import { ActionForm, Field } from "./forms";
 import { WorkflowDialog, type Modal } from "./workflows";
+import {
+  setWorkspaceAppearance,
+  useWorkspaceAppearance,
+} from "@/lib/workspace-appearance";
 
 type Tab =
   | "overview"
@@ -255,6 +261,7 @@ export function Workspace({
     tank?.scrollIntoView({ block: "nearest" });
   }, [tab, focusedTank]);
   const [privateMode, setPrivateMode] = useState(false);
+  const appearance = useWorkspaceAppearance();
   const search = location.query;
   const setSearch = (q: string) =>
     updateWorkspaceLocation({ q: q || null }, true);
@@ -530,7 +537,7 @@ export function Workspace({
     );
   return (
     <div
-      data-theme="light"
+      data-workspace-theme={appearance}
       data-nav-collapsed={collapsed}
       className={`app-shell ${privateMode ? "privacy-on" : ""}`}
     >
@@ -599,6 +606,29 @@ export function Workspace({
               refreshing={syncing}
               refreshFailed={syncError}
             />
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="workspace-appearance-button"
+              aria-label={
+                appearance === "light"
+                  ? "Use dark appearance"
+                  : "Use light appearance"
+              }
+              title={
+                appearance === "light"
+                  ? "Use dark appearance"
+                  : "Use light appearance"
+              }
+              onClick={() =>
+                setWorkspaceAppearance(
+                  appearance === "light" ? "dark" : "light",
+                )
+              }
+            >
+              {appearance === "light" ? <Moon size={19} /> : <Sun size={19} />}
+            </Button>
             {owner && (
               <Button
                 type="button"

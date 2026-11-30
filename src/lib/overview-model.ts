@@ -176,8 +176,8 @@ export function buildOverviewModel({
 }
 
 export const OVERVIEW_WIDGETS = [
-  "stock",
   "performance",
+  "stock",
   "deliveries",
   "activity",
 ] as const;

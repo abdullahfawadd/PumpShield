@@ -32,6 +32,8 @@ export { default as LockKeyhole } from "@tabler/icons-react/icons/IconLock";
 export { default as LogOut } from "@tabler/icons-react/icons/IconLogout2";
 export { default as MapPin } from "@tabler/icons-react/icons/IconMapPin";
 export { default as Menu } from "@tabler/icons-react/icons/IconMenu2";
+export { default as Moon } from "@tabler/icons-react/icons/IconMoon";
+export { default as Sun } from "@tabler/icons-react/icons/IconSun";
 export { default as MessageSquare } from "@tabler/icons-react/icons/IconMessage2";
 export { default as Navigation } from "@tabler/icons-react/icons/IconNavigation";
 export { default as Plus } from "@tabler/icons-react/icons/IconPlus";

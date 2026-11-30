@@ -247,15 +247,15 @@ describe("overview presentation preferences", () => {
 
   it("moves and hides widgets immutably with boundary protection", () => {
     const initial = defaultOverviewLayout();
-    const moved = moveOverviewWidget(initial, "performance", -1);
+    const moved = moveOverviewWidget(initial, "stock", -1);
     expect(moved.order).toEqual([
-      "performance",
       "stock",
+      "performance",
       "deliveries",
       "activity",
     ]);
     expect(initial).toEqual(defaultOverviewLayout());
-    expect(moveOverviewWidget(moved, "performance", -1)).toEqual(moved);
+    expect(moveOverviewWidget(moved, "stock", -1)).toEqual(moved);
     const hidden = setOverviewWidgetVisible(moved, "stock", false);
     expect(hidden.hidden).toEqual(["stock"]);
     expect(setOverviewWidgetVisible(hidden, "stock", true).hidden).toEqual([]);
