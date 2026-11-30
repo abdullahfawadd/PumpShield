@@ -299,11 +299,7 @@
   }
 }
 .app-shell .overview-workload-item > span:nth-child(2) {
-  flex-direction: row-reverse;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: baseline;
-  gap: 5px;
+  gap: 4px;
 }
 .overview-studio :is(.overview-workload-icon, .overview-panel-icon) {
   background: var(--secondary);
@@ -571,7 +567,8 @@
   width: min(100%, 54px);
   margin-inline: auto;
 }
-.overview-chart-coverage {
+.overview-plot-legend .overview-chart-coverage {
+  color: var(--plot-caption);
   font-size: inherit;
 }
 .overview-chart-selection .overview-selected-week {
@@ -980,6 +977,12 @@
     min-height: 46px;
     padding: 6px 9px;
     gap: 6px;
+  }
+  .app-shell .overview-workload-item > span:nth-child(2) {
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
   }
   .overview-workload-icon {
     width: 27px;
