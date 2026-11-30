@@ -16,6 +16,7 @@ import { LocationPicker } from "./location-picker";
 import type { Station } from "@/lib/types";
 import type { Geo } from "@/lib/geo";
 import { date } from "@/lib/utils";
+import { useWorkspaceAppearance } from "@/lib/workspace-appearance";
 const FieldMap = dynamic(() => import("./field-map"), { ssr: false });
 async function track(
   op: string,
@@ -444,6 +445,7 @@ type GateInfo = {
   expires_at: string;
 };
 export function DriverGate({ token }: { token: string }) {
+  const appearance = useWorkspaceAppearance();
   const [info, setInfo] = useState<GateInfo | null>(null);
   const [active, setActive] = useState(false);
   const [error, setError] = useState("");
@@ -539,7 +541,7 @@ export function DriverGate({ token }: { token: string }) {
     setActive(true);
   }
   return (
-    <main id="main" className="driver-page">
+    <main id="main" className="driver-page" data-workspace-theme={appearance}>
       <Brand />
       <div className="driver-card driver-card-modern">
         <span className="eyebrow">PRIVATE DELIVERY LINK</span>

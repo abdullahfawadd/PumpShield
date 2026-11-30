@@ -4,7 +4,10 @@ import { DELIVERY_STAGES } from "./delivery-stages";
 
 export type OverviewPeriod = 7 | 30;
 
-export function overviewSnapshotTime(snapshotAt: string | undefined, fallback: number) {
+export function overviewSnapshotTime(
+  snapshotAt: string | undefined,
+  fallback: number,
+) {
   const serverTime = Date.parse(snapshotAt ?? "");
   return Number.isFinite(serverTime) ? serverTime : fallback;
 }
@@ -16,6 +19,30 @@ export type OverviewDay = {
   revenue: number;
   shiftIds: string[];
 };
+
+/** Weeks follow the Pakistan calendar, with partial weeks at the range edges. */
+export function groupOverviewDays(
+  startDate: string,
+  days: OverviewPeriod,
+  series: readonly OverviewDay[],
+  weekly: boolean,
+) {
+  const recorded = new Map(series.map((day) => [day.date, day]));
+  const start = Date.parse(startDate);
+  const buckets: { start: string; end: string; records: OverviewDay[] }[] = [];
+  for (let offset = 0; offset < days; offset += 1) {
+    const calendarDay = new Date(start + offset * 86_400_000);
+    const date = calendarDay.toISOString().slice(0, 10);
+    if (!weekly || offset === 0 || calendarDay.getUTCDay() === 1) {
+      buckets.push({ start: date, end: date, records: [] });
+    }
+    const bucket = buckets[buckets.length - 1];
+    bucket.end = date;
+    const day = recorded.get(date);
+    if (day) bucket.records.push(day);
+  }
+  return buckets;
+}
 
 /** Use the posted total as the scale. Older shifts can lack tank-level splits. */
 export function splitRecordedLitres(

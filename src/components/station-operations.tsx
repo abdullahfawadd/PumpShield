@@ -520,7 +520,9 @@ export function StationOperations({
         </p>
       )}
       {loading ? (
-        <p role="status">Loading saved station work…</p>
+        <p className="ops-loading" role="status">
+          Loading saved station work…
+        </p>
       ) : !items.length ? (
         !error && (
           <div className="ops-empty ops-record-empty">

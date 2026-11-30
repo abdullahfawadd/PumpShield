@@ -12,12 +12,14 @@ import {
   AlertCircle,
 } from "./icons";
 import { date } from "@/lib/utils";
+import { useWorkspaceAppearance } from "@/lib/workspace-appearance";
 import { useOfflineTerminal } from "./use-offline-terminal";
 export function OfflineTerminal({
   recoveryOnly = false,
 }: {
   recoveryOnly?: boolean;
 }) {
+  const appearance = useWorkspaceAppearance();
   const {
     meta,
     unlocked,
@@ -45,7 +47,7 @@ export function OfflineTerminal({
     lock,
   } = useOfflineTerminal();
   return (
-    <main id="main" className="offline-page">
+    <main id="main" className="offline-page" data-workspace-theme={appearance}>
       <header className="offline-topbar">
         <Brand />
         <a href="/app">

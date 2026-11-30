@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { command } from "@/lib/api";
 import { browserDb } from "@/lib/supabase/client";
+import { useWorkspaceAppearance } from "@/lib/workspace-appearance";
 import { Brand } from "./brand";
 import { Button } from "./ui/button";
 import { ArrowRight, Building2, Check, Droplets, Fuel } from "./icons";
@@ -22,8 +23,13 @@ function SetupFrame({
   step: number;
   children: React.ReactNode;
 }) {
+  const appearance = useWorkspaceAppearance();
   return (
-    <main id="main" className="station-onboarding">
+    <main
+      id="main"
+      className="station-onboarding"
+      data-workspace-theme={appearance}
+    >
       <header>
         <Brand />
       </header>

@@ -4,6 +4,7 @@ import {
   buildOverviewModel,
   defaultOverviewLayout,
   getLatestTankReconciliation,
+  groupOverviewDays,
   moveOverviewWidget,
   overviewSnapshotTime,
   parseOverviewLayout,
@@ -61,6 +62,41 @@ const tank = (
 });
 
 describe("station overview observations", () => {
+  it("groups the reporting window into Monday-start weeks and preserves missing days", () => {
+    const model = buildOverviewModel({
+      days: 30,
+      now: Date.parse("2026-11-29T18:30:00Z"),
+      deliveries: [],
+      shifts: [
+        shift("sunday-in-pakistan", "2026-11-01T18:59:59Z"),
+        shift("monday-in-pakistan", "2026-11-01T19:00:00Z"),
+        shift("recorded-zero", "2026-11-16T04:00:00Z", { liters: 0 }),
+      ],
+    });
+    const weeks = groupOverviewDays(model.startDate, 30, model.days, true);
+    expect(
+      weeks.map(({ start, end, records }) => [
+        start,
+        end,
+        records.flatMap((day) => day.shiftIds),
+      ]),
+    ).toEqual([
+      ["2026-10-31", "2026-11-01", ["sunday-in-pakistan"]],
+      ["2026-11-02", "2026-11-08", ["monday-in-pakistan"]],
+      ["2026-11-09", "2026-11-15", []],
+      ["2026-11-16", "2026-11-22", ["recorded-zero"]],
+      ["2026-11-23", "2026-11-29", []],
+    ]);
+    expect(weeks.flatMap((week) => week.records)).toEqual(model.days);
+    const daily = groupOverviewDays(model.startDate, 30, model.days, false);
+    expect(daily).toHaveLength(30);
+    expect(
+      daily.find((day) => day.start === "2026-11-16")?.records[0].liters,
+    ).toBe(0);
+    expect(daily.find((day) => day.start === "2026-11-17")?.records).toEqual(
+      [],
+    );
+  });
   it("leaves unmatched litres unclassified and rejects inconsistent grade splits", () => {
     const petrol = { grade: "MS", liters: 70 } as const;
     const octane = { grade: "HOBC", liters: 20 } as const;
