@@ -663,6 +663,7 @@ export function Workspace({
         <main
           id="main"
           className={`workspace-content ${owner && tab === "overview" ? "workspace-overview" : ""}`}
+          data-workspace-view={tab}
         >
           {data.workspace.includes("Design Lab") && (
             <div className="demo-banner">
@@ -684,11 +685,15 @@ export function Workspace({
             </div>
             <div className="heading-actions">
               {owner && ["credit", "shifts"].includes(tab) && (
-                <Button variant="secondary" onClick={exportData}>
+                <Button
+                  variant="secondary"
+                  className="workspace-export"
+                  onClick={exportData}
+                >
                   <Download size={15} />
-                  {tab === "credit"
-                    ? "Export recent fills"
-                    : "Export recent shifts"}
+                  <span>
+                    Export {tab === "credit" ? "recent fills" : "recent shifts"}
+                  </span>
                 </Button>
               )}
               {!["operations", "documents", "overview", "stock"].includes(
@@ -1091,15 +1096,6 @@ export function Workspace({
           )}
           {owner && tab === "stock" && (
             <>
-              <OgraPredictor
-                key={stationId}
-                tanks={tanks}
-                prices={data.prices.filter(
-                  (entry) => entry.station_id === stationId,
-                )}
-                snapshotAt={overviewSnapshotTime(data.snapshot_at, now)}
-                privateMode={privateMode}
-              />
               <div className="section-bar">
                 <h2>
                   Underground tanks <span>{tanks.length} configured</span>
@@ -1266,6 +1262,15 @@ export function Workspace({
                   />
                 )}
               </section>
+              <OgraPredictor
+                key={stationId}
+                tanks={tanks}
+                prices={data.prices.filter(
+                  (entry) => entry.station_id === stationId,
+                )}
+                snapshotAt={overviewSnapshotTime(data.snapshot_at, now)}
+                privateMode={privateMode}
+              />
               <div className="notice">
                 <Clock3 size={18} />
                 <div>

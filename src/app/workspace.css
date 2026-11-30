@@ -432,7 +432,7 @@
 .button.button-danger {
   background: var(--error);
   border: 1px solid var(--error);
-  color: #fff;
+  color: var(--on-error, #fff);
 }
 .button.button-icon {
   width: 44px;

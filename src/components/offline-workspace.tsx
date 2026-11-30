@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { FieldError, field } from "@/lib/field-api";
 import type { DraftKind, FieldContext } from "@/lib/offline-types";
+import { useWorkspaceAppearance } from "@/lib/workspace-appearance";
 import {
   resetWorkspaceLease,
   resumeWorkspaceDevice,
@@ -30,6 +31,7 @@ type Boot = {
 };
 
 export function OfflineWorkspace() {
+  const appearance = useWorkspaceAppearance();
   const [boot, setBoot] = useState<Boot | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -79,7 +81,11 @@ export function OfflineWorkspace() {
   }, []);
   const session = boot?.session;
   return (
-    <main id="main" className="offline-station-view">
+    <main
+      id="main"
+      className="offline-station-view"
+      data-workspace-theme={appearance}
+    >
       <header className="offline-station-topbar">
         <Brand />
         <a href="/app">Open workspace</a>

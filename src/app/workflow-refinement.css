@@ -20,12 +20,12 @@
 .movement-workspace,
 .document-centre,
 .shift-register {
-  --workflow-text: #13221e;
-  --workflow-muted: #465d54;
-  --workflow-line: #d1dbd4;
-  --workflow-control: #78887e;
-  --workflow-soft: #eef1ef;
-  --workflow-accent: #13483c;
+  --workflow-text: var(--text);
+  --workflow-muted: var(--text-secondary);
+  --workflow-line: var(--border);
+  --workflow-control: var(--control-border);
+  --workflow-soft: var(--raised-neutral, var(--secondary));
+  --workflow-accent: var(--primary);
 
   color: var(--workflow-text);
 }
@@ -53,7 +53,7 @@
   padding-inline: 12px;
   border: 1px solid var(--workflow-control);
   border-radius: 9px;
-  background: #fff;
+  background: var(--surface);
   color: var(--workflow-muted);
 }
 .delivery-search svg {
@@ -100,7 +100,7 @@
   border-color: var(--workflow-control);
   border-radius: 9px;
   color: var(--workflow-text);
-  background-color: #fff;
+  background-color: var(--surface);
   font-size: 15px;
 }
 .workflow-result-count {
@@ -135,7 +135,7 @@
 }
 .app-shell .movement-workspace .view-toggle button[aria-pressed="true"] {
   background: var(--workflow-accent);
-  color: #fff;
+  color: var(--on-primary);
 }
 .movement-board {
   display: grid;
@@ -148,7 +148,7 @@
   grid-template-columns: minmax(0, min(100%, 390px));
 }
 .movement-column {
-  --stage-accent: #465d54;
+  --stage-accent: var(--text-secondary);
   min-width: 0;
   background: var(--workflow-soft);
   border: 1px solid var(--workflow-line);
@@ -157,13 +157,13 @@
   padding: 10px;
 }
 .movement-column.column-dispatched {
-  --stage-accent: #245583;
+  --stage-accent: var(--info);
 }
 .movement-column.column-submitted {
-  --stage-accent: #875514;
+  --stage-accent: var(--warning);
 }
 .movement-column.column-approved {
-  --stage-accent: #176349;
+  --stage-accent: var(--success);
 }
 .movement-column > header {
   display: flex;
@@ -194,7 +194,7 @@
   padding-inline: 4px;
   border-radius: 6px;
   color: var(--workflow-text);
-  background: #fff;
+  background: var(--surface);
 }
 .movement-card-top,
 .board-route,
@@ -206,7 +206,7 @@
 .app-shell .movement-workspace .movement-card {
   min-width: 0;
   padding: 13px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--workflow-line);
   border-radius: 10px;
   box-shadow: none;
@@ -279,7 +279,7 @@
 }
 .app-shell .movement-workspace .board-card-actions button {
   flex: 1;
-  color: #fff;
+  color: var(--on-primary);
   background: var(--workflow-accent);
 }
 .app-shell .movement-workspace .board-card-actions a,
@@ -323,7 +323,7 @@
   align-items: center;
   gap: 16px;
   padding: 14px 16px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--workflow-line);
   border-radius: 12px;
 }
@@ -727,7 +727,7 @@
   grid-template-columns: 40px minmax(0, 1fr) auto;
   gap: 12px;
   padding: 13px 16px;
-  background: #fff;
+  background: var(--surface);
   border-color: var(--workflow-line);
 }
 .app-shell .document-centre .document-list > a:first-child {
@@ -744,16 +744,16 @@
 .app-shell .document-centre .document-icon {
   width: 40px;
   height: 40px;
-  background: #e5efe7;
+  background: var(--secondary);
   color: var(--workflow-accent);
 }
 .app-shell .document-centre .document-parchi {
-  background: #e8eff8;
-  color: #254c70;
+  background: var(--info-surface);
+  color: var(--info);
 }
 .app-shell .document-centre .document-statement {
-  background: #f0ece4;
-  color: #68532b;
+  background: var(--warning-surface);
+  color: var(--warning);
 }
 .app-shell .document-centre .document-identity {
   min-width: 0;
@@ -824,11 +824,11 @@
   text-align: right;
 }
 .app-shell .shift-register .status.status-overdue {
-  background: #fdeae6;
-  color: #842d24;
+  background: var(--error-surface);
+  color: var(--error);
 }
 .app-shell .shift-register .text-danger {
-  color: #842d24;
+  color: var(--error);
   font-weight: 650;
 }
 .app-shell .shift-register .button {
@@ -1011,7 +1011,7 @@
     padding: 12px;
     border: 1px solid var(--workflow-line);
     border-radius: 10px;
-    background: #fff;
+    background: var(--surface);
   }
   .app-shell .shift-register .ledger-shift-mobile header {
     flex-wrap: wrap;

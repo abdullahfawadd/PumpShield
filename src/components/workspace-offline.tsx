@@ -633,7 +633,7 @@ export function WorkspaceSyncStatus({
         <span className={`sync-indicator ${tone}`} />
         <span className="workspace-sync-label">{label}</span>
         <span className="workspace-sync-short" aria-hidden="true">
-          Sync
+          {queue.online ? "Sync" : "Offline"}
         </span>
         <ChevronDown
           className="workspace-sync-chevron"

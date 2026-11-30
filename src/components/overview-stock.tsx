@@ -35,6 +35,21 @@ export function OverviewStock({
   const [showFree, setShowFree] = useState(false);
   const detailId = useId();
   const tank = tanks.find((item) => item.id === selected) ?? tanks[0];
+  const gradeCounts = new Map<Tank["grade"], number>();
+  for (const item of tanks) {
+    gradeCounts.set(item.grade, (gradeCounts.get(item.grade) ?? 0) + 1);
+  }
+  const distinctName = (item: Tank) => {
+    const grade = fuelGradeName(item.grade);
+    if (item.name.trim().toLowerCase() === grade.toLowerCase()) return null;
+    const nameWithoutSample = item.name.replace(/^sample\s*·\s*/i, "").trim();
+    if (
+      gradeCounts.get(item.grade) === 1 &&
+      nameWithoutSample.toLowerCase() === grade.toLowerCase()
+    )
+      return null;
+    return item.name;
+  };
   const latest = tank && getLatestTankReconciliation(shifts, tank.id);
   const attachedNozzles = tank
     ? nozzles.filter((item) => item.tank_id === tank.id)
@@ -110,6 +125,7 @@ export function OverviewStock({
           >
             {tanks.map((item) => {
               const grade = fuelGradeName(item.grade);
+              const name = distinctName(item);
               const fill = fillPercentage(item.stock, item.capacity);
               const room =
                 fill == null ? null : Math.max(0, item.capacity - item.stock);
@@ -125,9 +141,7 @@ export function OverviewStock({
                 >
                   <span className="overview-tank-identity">
                     <strong>{grade}</strong>
-                    {item.name.toLowerCase() !== grade.toLowerCase() && (
-                      <small>{item.name}</small>
-                    )}
+                    {name && <small>{name}</small>}
                   </span>
                   <span className="tank-vessel-graphic" aria-hidden="true">
                     <span className="tank-vessel-cap" />
@@ -163,7 +177,7 @@ export function OverviewStock({
           <div className="overview-tank-source" id={detailId}>
             <div className="overview-tank-source-header">
               <div>
-                <h3>{tank.name}</h3>
+                <h3>{distinctName(tank) ?? fuelGradeName(tank.grade)}</h3>
                 {Number.isFinite(Date.parse(tank.updated_at)) && (
                   <span>Stock updated {date(tank.updated_at)}</span>
                 )}

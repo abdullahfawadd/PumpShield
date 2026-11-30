@@ -23,7 +23,7 @@ const symbols = {
   credit: (
     <>
       <path d="M5 4h14v16l-3.5-2-3.5 2-3.5-2L5 20V4Z" />
-      <path d="M9.5 8h5m-5 2.5h5M10 8c3.3 0 3.3 4.5 0 4.5l3.5 3" />
+      <path d="M8.5 8h7m-7 3.5h7m-7 3.5h4" />
     </>
   ),
   operations: (

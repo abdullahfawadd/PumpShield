@@ -8,15 +8,22 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  Moon,
+  Sun,
 } from "@/components/icons";
 import { browserDb } from "@/lib/supabase/client";
 import { Brand } from "./brand";
 import { Button } from "./ui/button";
 import { PASSWORD_MIN_LENGTH, newPasswordError } from "@/lib/password-policy";
 import { useHydrated } from "@/lib/use-hydrated";
+import {
+  setWorkspaceAppearance,
+  useWorkspaceAppearance,
+} from "@/lib/workspace-appearance";
 export function Login() {
   const router = useRouter();
   const ready = useHydrated();
+  const appearance = useWorkspaceAppearance();
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -73,13 +80,31 @@ export function Login() {
     }
   }
   return (
-    <main id="main" className="station-auth">
+    <main id="main" className="station-auth" data-workspace-theme={appearance}>
       <section
         className="station-auth-panel"
         aria-labelledby="station-auth-title"
       >
         <header>
           <Brand />
+          <button
+            type="button"
+            className="station-auth-theme"
+            aria-label={
+              appearance === "dark"
+                ? "Use light appearance"
+                : "Use dark appearance"
+            }
+            onClick={() =>
+              setWorkspaceAppearance(appearance === "dark" ? "light" : "dark")
+            }
+          >
+            {appearance === "dark" ? (
+              <Sun size={20} aria-hidden="true" />
+            ) : (
+              <Moon size={20} aria-hidden="true" />
+            )}
+          </button>
         </header>
         <div className="station-auth-content">
           <h1 id="station-auth-title">

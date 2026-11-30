@@ -1,0 +1,396 @@
+/* Shared layout and interaction styles for the signed-in station workspace. */
+.app-shell .workspace-content:not(.workspace-overview) > .page-heading {
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: clamp(14px, 2vw, 22px);
+}
+.app-shell .workspace-content:not(.workspace-overview) > .page-heading h1 {
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.app-shell .heading-actions:empty {
+  display: none;
+}
+.app-shell .workspace-export {
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+.app-shell .workspace-export:hover {
+  color: var(--text);
+  background: var(--secondary);
+}
+.app-shell .workspace-content:not(.workspace-overview) :is(.panel, .stat-card) {
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.app-shell
+  .workspace-content
+  :is(.panel-heading, .section-bar, .ops-heading)
+  h2 {
+  font-weight: 630;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.app-shell
+  .workspace-content
+  :is(.account-avatar, .field-credit-icon, .stat-label svg) {
+  color: var(--primary);
+}
+.app-shell .workspace-content :is(.account-avatar, .field-credit-icon) {
+  background: var(--nav-active);
+}
+.app-shell
+  .workspace-content
+  :is(.stat-value, .stock-readout, .account-balance) {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.app-shell .workspace-content .table-scroll :is(th, td) {
+  border-color: var(--border);
+}
+.app-shell .workspace-content .table-scroll th {
+  background: var(--raised-neutral);
+  color: var(--text-secondary);
+}
+.app-shell .workspace-content .table-scroll td {
+  background: var(--surface);
+  color: var(--text);
+}
+.app-shell .workspace-content .table-scroll td.text-danger {
+  color: var(--error);
+}
+.app-shell
+  .workspace-content
+  :is(.mapping-list b, .location-coordinate-summary output) {
+  color: var(--text-secondary);
+}
+.app-shell .workspace-content .progress-track {
+  background: var(--secondary);
+}
+.app-shell .workspace-content .progress-track i:not(.warning-fill) {
+  background: var(--primary);
+}
+.app-shell .workspace-content :is(.ops-list-row, .ops-lane, .document-list) {
+  border-radius: 10px;
+}
+.app-shell
+  .workspace-content
+  :is(.ops-card, .delivery-list-card, .account-card) {
+  box-shadow: none;
+}
+.app-shell
+  .workspace-content
+  :is(.delivery-search, .ops-toolbar > label:first-child, .view-toggle) {
+  border-radius: 8px;
+}
+.app-shell .workspace-content .ops-tabs {
+  gap: 6px;
+  margin-top: 0;
+}
+.app-shell .workspace-content .ops-tabs button[aria-pressed="true"] {
+  background: var(--nav-active);
+  color: var(--nav-accent);
+}
+.app-shell .workspace-content .ops-tabs button {
+  min-height: 44px;
+  border-radius: 7px;
+}
+.app-shell .workspace-content .ops-tab-count {
+  color: var(--text-secondary);
+}
+.app-shell .workspace-content :is(.station-operations, .document-centre) {
+  margin-top: 0;
+}
+.app-shell .document-centre .document-list {
+  background: var(--surface);
+}
+.app-shell .workspace-content .ops-loading {
+  color: var(--text-secondary);
+  padding: 12px 0;
+}
+.app-shell .workspace-content .ops-heading {
+  margin-block: 14px;
+}
+.app-shell .workspace-content .ops-heading h2 {
+  font-size: clamp(20px, 2.4vw, 28px);
+}
+.app-shell .station-task-grid > button:first-child {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.app-shell .station-task-grid > button:first-child small {
+  color: inherit;
+}
+.app-shell .station-task-grid > button:first-child > .station-task-icon {
+  color: var(--on-primary);
+  background: color-mix(in srgb, var(--on-primary) 13%, transparent);
+}
+.app-shell .station-task-grid > button:not(:first-child):hover {
+  background: var(--raised-neutral);
+}
+.app-shell[data-workspace-theme="dark"] .workspace-content .stock-visual {
+  background: var(--secondary);
+  border-color: var(--border);
+}
+.app-shell[data-workspace-theme="dark"] .workspace-content .ogra-readout {
+  background: var(--raised-neutral);
+  border-color: var(--border);
+}
+.app-shell[data-workspace-theme="dark"] .workspace-content .stock-level {
+  background: color-mix(in srgb, var(--primary) 16%, var(--secondary));
+}
+.app-shell[data-workspace-theme="dark"]
+  .workspace-content
+  .stock-readout
+  :is(strong, span) {
+  color: var(--text);
+}
+.app-shell[data-workspace-theme="dark"] .workspace-sync-details,
+:root:has(.app-shell[data-workspace-theme="dark"])
+  .dialog-content
+  .dialog-close {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:is(.station-onboarding, .offline-station-view, .offline-page, .driver-page) {
+  background: var(--background);
+  color: var(--text);
+}
+.driver-page .driver-card {
+  margin-top: clamp(20px, 5vw, 44px);
+  background: var(--surface);
+  border-color: var(--border);
+  border-radius: 12px;
+}
+.driver-page .driver-card h1 {
+  color: var(--text);
+}
+.driver-page .driver-consent {
+  color: var(--info);
+  background: var(--info-surface);
+  border-color: var(--border);
+}
+.driver-page :is(.muted, .fine-print),
+.offline-page :is(.muted, .fine-print, .offline-status) {
+  color: var(--text-secondary);
+}
+.driver-page .form-error,
+.offline-page .form-error {
+  color: var(--error);
+}
+.offline-page .offline-topbar {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.offline-page .offline-topbar .brand {
+  color: var(--text);
+}
+.station-onboarding-grid > aside,
+.station-onboarding .station-onboarding-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+.station-onboarding-grid li > span {
+  border-color: var(--border);
+}
+.station-onboarding-grid li[aria-current] > span {
+  background: var(--nav-active);
+  color: var(--nav-accent);
+}
+.station-onboarding-card h1 {
+  color: var(--text);
+}
+.station-onboarding-card p {
+  color: var(--text-secondary);
+}
+.station-onboarding-card .setup-stage {
+  color: var(--primary);
+}
+.station-onboarding-card .form-error {
+  color: var(--error);
+}
+.station-onboarding-card .invitation-choice {
+  color: var(--text);
+  background: var(--raised-neutral);
+}
+:is(.station-onboarding-card, .offline-station-view, .auth-reset)
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-height: 44px;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--control-border);
+  font-size: 16px;
+}
+.offline-station-nav button[aria-pressed="true"] {
+  background: var(--nav-active);
+  border-color: var(--control-border);
+  color: var(--nav-accent);
+}
+.offline-station-view .offline-form-card {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.offline-station-topbar > a {
+  color: var(--primary);
+}
+.auth-reset {
+  margin-inline: auto;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+body:has(.auth-reset) {
+  background: #f2f4f7;
+}
+body:has(.auth-reset[data-workspace-theme="dark"]) {
+  background: #111111;
+}
+.auth-reset h1,
+.auth-reset label {
+  color: var(--text);
+}
+.auth-reset p {
+  color: var(--text-secondary);
+}
+.auth-reset .form-stack .button {
+  min-height: 44px;
+}
+
+@media (pointer: coarse) {
+  :is(.app-shell, .station-auth, .offline-station-view, .dialog-content)
+    :is(button, summary, a.button) {
+    touch-action: manipulation;
+  }
+  .app-shell .ledger-mobile-nav > button:active {
+    background: var(--secondary);
+  }
+}
+
+@media (max-width: 800px) {
+  :root:has(.app-shell) {
+    scroll-padding-block: 72px calc(72px + env(safe-area-inset-bottom));
+  }
+  :root:has(.app-shell) .dialog-content .dialog-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .app-shell .workspace-content {
+    padding-block-end: calc(82px + env(safe-area-inset-bottom));
+  }
+  .app-shell .topbar {
+    padding-inline: max(9px, env(safe-area-inset-left))
+      max(9px, env(safe-area-inset-right));
+  }
+  .app-shell .topbar .workspace-appearance-button {
+    width: 44px;
+  }
+  .app-shell .ledger-mobile-nav {
+    padding-inline: max(8px, env(safe-area-inset-left))
+      max(8px, env(safe-area-inset-right));
+  }
+  .app-shell .ledger-mobile-nav > button {
+    font-size: 11px;
+  }
+  .app-shell .workspace-content:not(.workspace-overview) > .page-heading {
+    align-items: flex-start;
+  }
+  .app-shell .workspace-content:not(.workspace-overview) > .page-heading h1 {
+    font-size: clamp(25px, 5.7vw, 36px);
+  }
+  .app-shell
+    .workspace-content
+    :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    font-size: 16px;
+  }
+  .app-shell
+    .workspace-content
+    :is(.heading-actions, .account-actions, .section-bar, .panel-heading)
+    .button {
+    min-height: 44px;
+  }
+  .app-shell .workspace-content .ledger-shift-mobile article dl {
+    margin-block: 8px;
+    padding-block: 8px;
+    border-block: 1px solid var(--border);
+  }
+  .app-shell .workspace-content .ledger-shift-mobile article dd {
+    font-variant-numeric: tabular-nums;
+  }
+  .app-shell .workspace-content .ops-toolbar {
+    gap: 8px;
+  }
+  .app-shell .workspace-content .ops-toolbar > label:first-child {
+    max-width: none;
+  }
+  .app-shell .workspace-content .ops-heading {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .app-shell .workspace-content .ops-heading > .button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-shell .workspace-content:not(.workspace-overview) > .page-heading {
+    flex-direction: column;
+  }
+  .app-shell
+    .workspace-content:not(.workspace-overview)
+    > .page-heading
+    .heading-actions:not(:empty) {
+    display: flex;
+    gap: 7px;
+    width: 100%;
+    margin: 0;
+  }
+  .app-shell .workspace-content .heading-actions .button-primary {
+    flex: 1 1 auto;
+  }
+  .app-shell .workspace-content .workspace-export {
+    padding-inline: 11px;
+    gap: 5px;
+  }
+  .app-shell .topbar .workspace-sync .workspace-sync-label {
+    display: none;
+  }
+  .app-shell .topbar .workspace-sync .workspace-sync-short {
+    display: inline;
+  }
+  .app-shell .topbar .workspace-sync-details {
+    max-width: calc(100vw - 20px);
+  }
+  .app-shell [data-workspace-view="credit"] .stats-grid.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-shell [data-workspace-view="credit"] .stats-grid.three > .stat-card {
+    grid-column: auto;
+  }
+  .app-shell
+    [data-workspace-view="credit"]
+    .stats-grid.three
+    > .stat-card:first-child {
+    grid-column: 1 / -1;
+  }
+  .app-shell .credit-section-actions {
+    flex-direction: column;
+  }
+  .app-shell .credit-section-actions .account-actions {
+    border: 0;
+    padding: 0;
+    justify-content: start;
+  }
+  .app-shell .workspace-content :is(.account-grid, .settings-grid) > .panel {
+    min-width: 0;
+  }
+  .app-shell .workspace-content .station-task-grid > button {
+    min-height: 72px;
+    padding: 11px;
+  }
+}

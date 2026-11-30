@@ -21,6 +21,7 @@ import {
 import {
   ArrowUpRight,
   Activity,
+  ArrowRight,
   Clock3,
   ClipboardCheck,
   Settings2,
@@ -322,7 +323,9 @@ export function OwnerOverview({
               <strong>{model.review.count}</strong>
             </span>
             {model.review.count > 0 && (
-              <ArrowUpRight size={15} aria-hidden="true" />
+              <span className="overview-workload-action">
+                View queue <ArrowRight size={14} aria-hidden="true" />
+              </span>
             )}
           </button>
           <button
@@ -340,7 +343,9 @@ export function OwnerOverview({
               <strong>{approved.length}</strong>
             </span>
             {approved.length > 0 && (
-              <ArrowUpRight size={15} aria-hidden="true" />
+              <span className="overview-workload-action">
+                View deliveries <ArrowRight size={14} aria-hidden="true" />
+              </span>
             )}
           </button>
         </section>

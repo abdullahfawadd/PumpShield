@@ -6,9 +6,11 @@ import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { PASSWORD_MIN_LENGTH, newPasswordError } from "@/lib/password-policy";
 import { useHydrated } from "@/lib/use-hydrated";
+import { useWorkspaceAppearance } from "@/lib/workspace-appearance";
 export default function Password() {
   const router = useRouter();
   const ready = useHydrated();
+  const appearance = useWorkspaceAppearance();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -38,10 +40,14 @@ export default function Password() {
     }
   }
   return (
-    <main id="main" className="standalone">
+    <main
+      id="main"
+      className="standalone auth-reset"
+      data-workspace-theme={appearance}
+    >
       <Brand />
-      <h1>A fresh start.</h1>
-      <p>Choose a new password with at least 15 characters.</p>
+      <h1>Choose a new password</h1>
+      <p>Use at least {PASSWORD_MIN_LENGTH} characters.</p>
       <form method="post" className="form-stack" onSubmit={submit}>
         <label>
           New password
