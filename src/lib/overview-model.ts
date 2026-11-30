@@ -1,4 +1,4 @@
-import type { Delivery, Shift } from "./types";
+import type { Delivery, Shift, Tank } from "./types";
 import { FUEL_GRADES, type FuelGrade } from "./fuel-grades";
 import { DELIVERY_STAGES } from "./delivery-stages";
 
@@ -73,6 +73,49 @@ function dateKey(timestamp: number): string {
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((item) => item.type === type)?.value;
   return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+/** Estimate from the seven completed local dates preceding the stock snapshot. */
+export function getTankRunway(tanks: Tank[], shifts: Shift[], now: number) {
+  const estimates = new Map<string, number>();
+  if (!Number.isFinite(now)) return estimates;
+  const end = Date.parse(`${dateKey(now)}T00:00:00+05:00`);
+  const dayMs = 86_400_000;
+  const days = Array.from({ length: 7 }, () => [] as Shift[]);
+  for (const shift of shifts) {
+    if (shift.status === "open") continue;
+    const closed = Date.parse(shift.closed_at);
+    if (closed >= end - 7 * dayMs && closed < end) {
+      days[Math.floor((closed - end + 7 * dayMs) / dayMs)].push(shift);
+    }
+  }
+  if (
+    days.some(
+      (day) =>
+        day.length === 0 || day.some((shift) => shift.status !== "verified"),
+    )
+  )
+    return estimates;
+  const verified = days.flat();
+  for (const tank of tanks) {
+    if (!Number.isFinite(tank.stock) || tank.stock < 0) continue;
+    const sales = verified.map((shift) => {
+      const readings = shift.result?.tanks;
+      return Array.isArray(readings)
+        ? readings.find((reading) => reading?.tank_id === tank.id)?.sold
+        : undefined;
+    });
+    if (
+      sales.some(
+        (sold) =>
+          typeof sold !== "number" || !Number.isFinite(sold) || sold < 0,
+      )
+    )
+      continue;
+    const total = sales.reduce<number>((sum, sold) => sum + (sold ?? 0), 0);
+    if (total > 0) estimates.set(tank.id, tank.stock / (total / days.length));
+  }
+  return estimates;
 }
 
 type TankReading = NonNullable<Shift["result"]>["tanks"][number];
@@ -220,12 +263,7 @@ export function buildOverviewModel({
   };
 }
 
-export const OVERVIEW_WIDGETS = [
-  "stock",
-  "performance",
-  "deliveries",
-  "activity",
-] as const;
+export const OVERVIEW_WIDGETS = ["stock", "performance", "deliveries"] as const;
 export type OverviewWidget = (typeof OVERVIEW_WIDGETS)[number];
 export type OverviewLayout = {
   version: 1;

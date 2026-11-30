@@ -21,7 +21,7 @@ export function fuelGradeName(value: unknown): string {
 
 export function fuelGradeLabel(value: unknown): string {
   return isFuelGrade(value)
-    ? `${names[value]} · ${value}`
+    ? `${names[value]} (${value})`
     : "Unknown fuel grade";
 }
 

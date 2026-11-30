@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { Delivery, Shift } from "../src/lib/types";
+import type { Delivery, Shift, Tank } from "../src/lib/types";
 import {
   buildOverviewModel,
   defaultOverviewLayout,
   getLatestTankReconciliation,
+  getTankRunway,
   groupOverviewDays,
   moveOverviewWidget,
   overviewSnapshotTime,
@@ -62,6 +63,26 @@ const tank = (
 });
 
 describe("station overview observations", () => {
+  it("estimates runway from seven completed PKT days with verified readings for the tank", () => {
+    const stock = { id: "petrol", stock: 600 } as Tank;
+    const days = Array.from({ length: 7 }, (_, offset) =>
+      shift(`day-${offset}`, `2026-11-0${offset + 2}T04:00:00Z`, {
+        tanks: [tank("petrol", "MS", 100, 600)],
+      }),
+    );
+    const today = shift("today", "2026-11-08T19:00:00Z", {
+      tanks: [tank("petrol", "MS", 900, 600)],
+    });
+    expect(getTankRunway([stock], [...days, today], now).get("petrol")).toBe(6);
+    expect(getTankRunway([stock], days.slice(1), now).size).toBe(0);
+    expect(
+      getTankRunway([stock], [...days, { ...days[0], status: "review" }], now)
+        .size,
+    ).toBe(0);
+    expect(
+      getTankRunway([{ ...stock, id: "no-reading" }], days, now).size,
+    ).toBe(0);
+  });
   it("groups the reporting window into Monday-start weeks and preserves missing days", () => {
     const model = buildOverviewModel({
       days: 30,
@@ -278,7 +299,7 @@ describe("overview presentation preferences", () => {
     };
     expect(parseOverviewLayout(JSON.stringify(input))).toEqual({
       version: 1,
-      order: ["activity", "stock", "performance", "deliveries"],
+      order: ["stock", "performance", "deliveries"],
       hidden: ["stock"],
     });
   });
@@ -298,12 +319,7 @@ describe("overview presentation preferences", () => {
   it("moves and hides widgets immutably with boundary protection", () => {
     const initial = defaultOverviewLayout();
     const moved = moveOverviewWidget(initial, "stock", 1);
-    expect(moved.order).toEqual([
-      "performance",
-      "stock",
-      "deliveries",
-      "activity",
-    ]);
+    expect(moved.order).toEqual(["performance", "stock", "deliveries"]);
     expect(initial).toEqual(defaultOverviewLayout());
     expect(moveOverviewWidget(moved, "performance", -1)).toEqual(moved);
     const hidden = setOverviewWidgetVisible(moved, "stock", false);

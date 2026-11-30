@@ -20,6 +20,7 @@ import "./record-preview.css";
 import "./station-console.css";
 import "./workspace-appearance.css";
 import "./workspace-refinement.css";
+import "./station-overview.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 export const metadata: Metadata = {

@@ -1,4 +1,3 @@
-import { Badge } from "@astryxdesign/core/Badge";
 import type { Delivery } from "@/lib/types";
 import { ArrowUpRight, Radio } from "./icons";
 
@@ -7,15 +6,17 @@ const labels = {
   live: "Live GPS active",
   stale: "Awaiting fresh GPS",
   stop: "Red-zone stop alert",
-  expired: "Link expired or revoked",
+  expired: "Tracking link inactive",
 };
 
 export function DeliverySignal({
   delivery,
   onTrack,
+  expanded,
 }: {
   delivery: Delivery;
   onTrack: () => void;
+  expanded?: boolean;
 }) {
   if (delivery.status !== "dispatched") return null;
   const status = delivery.tracking_state;
@@ -25,18 +26,10 @@ export function DeliverySignal({
       : null;
   return (
     <div className="delivery-signal">
-      <Badge
-        className="delivery-signal-status"
-        variant={
-          status === "stop"
-            ? "error"
-            : status === "live"
-              ? "success"
-              : "neutral"
-        }
-        icon={<Radio size={15} aria-hidden="true" />}
-        label={status ? labels[status] : "Tracking link not set up"}
-      />
+      <span className="delivery-signal-status" data-state={status}>
+        <Radio size={15} aria-hidden="true" />
+        <span>{status ? labels[status] : "Tracking link not set up"}</span>
+      </span>
       <div className="delivery-signal-actions">
         {delivery.tracking_shareable ? (
           <a
@@ -47,8 +40,14 @@ export function DeliverySignal({
             Send on WhatsApp <ArrowUpRight size={13} />
           </a>
         ) : null}
-        <button type="button" onClick={onTrack}>
-          {delivery.tracking_shareable ? "Tracking map" : "Set up tracking"}
+        <button type="button" onClick={onTrack} aria-expanded={expanded}>
+          {expanded
+            ? "Close tracking"
+            : status === "expired"
+              ? "Set up a new link"
+              : delivery.tracking_shareable
+                ? "Tracking map"
+                : "Set up tracking"}
         </button>
         {status === "stop" && coordinates && (
           <a
