@@ -1,25 +1,20 @@
-/* Paper and graphite share semantic colors across workspace routes and portals. */
+/* Workspace tones also apply to dialogs rendered outside the shell. */
 :is(.app-shell, :root:has(.app-shell[data-workspace-theme]) .dialog-content) {
-  --paper: #eef3ef;
-  --stone: #dad6cd;
-  --graphite: #1f1e1c;
-  --sky: #4c93c9;
-  --coral: #e2664b;
+  --sky: #427dca;
   --amber: #e0a23a;
   --sage: #6e8a6a;
-  --crimson: #c23b3b;
-  --background: var(--paper);
+  --background: #f2f4f7;
   --surface: #fff;
   --surface-raised: #fff;
-  --text: var(--graphite);
-  --text-secondary: #56524b;
-  --primary: #185b48;
+  --text: #151b28;
+  --text-secondary: #4d596c;
+  --primary: #2459aa;
   --on-primary: #fff;
-  --secondary: #f0eeea;
-  --on-secondary: #3c3933;
-  --border: #d8e2db;
-  --control-border: #807c74;
-  --focus: #146c55;
+  --secondary: #ecf0f6;
+  --on-secondary: #38465b;
+  --border: #dbe2ec;
+  --control-border: #76849a;
+  --focus: #275fb2;
   --success: #445941;
   --success-surface: #e8f1e5;
   --warning: #6f4a03;
@@ -28,14 +23,18 @@
   --error-surface: #fce8e6;
   --info: #1e5780;
   --info-surface: #e9f3fc;
-  --nav-active: #e4ede4;
-  --nav-accent: #294f41;
-  --raised-neutral: #f8f7f4;
+  --nav-active: #e7effc;
+  --nav-accent: #245499;
+  --raised-neutral: #f6f8fb;
   --console-line: var(--border);
   --console-ink: var(--text);
-  --tank-petrol: #328875;
-  --tank-diesel: #a46b20;
-  --tank-octane: #7969a4;
+  --tank-petrol: #3971c5;
+  --tank-diesel: #ab671a;
+  --tank-octane: #7763b0;
+  --tank-outline: #677790;
+  --tank-ticks: #acb9cd;
+  --tank-shell: #e7edf6;
+  --tank-highlight: #f7faff;
   color: var(--text);
 }
 
@@ -44,18 +43,18 @@
   :root:has(.app-shell[data-workspace-theme="dark"]) .dialog-content
 ) {
   color-scheme: dark;
-  --background: #111b19;
-  --surface: #1b2925;
-  --surface-raised: #253731;
-  --text: #f8f7f4;
-  --text-secondary: #bacbc3;
-  --primary: #91dbc0;
-  --on-primary: #0b2e23;
-  --secondary: #293b34;
-  --on-secondary: #e7e3dc;
-  --border: #3a5147;
-  --control-border: #8ba99a;
-  --focus: #91dbc0;
+  --background: #11151c;
+  --surface: #191e27;
+  --surface-raised: #232b39;
+  --text: #f2f5fa;
+  --text-secondary: #b1bed0;
+  --primary: #a3c9ff;
+  --on-primary: #142d53;
+  --secondary: #252d3b;
+  --on-secondary: #dee6f2;
+  --border: #343e50;
+  --control-border: #8394ae;
+  --focus: #a3c9ff;
   --success: #cadfc6;
   --success-surface: #293a29;
   --warning: #fcd090;
@@ -64,12 +63,16 @@
   --error-surface: #4b2524;
   --info: #b5ddff;
   --info-surface: #203849;
-  --nav-active: #293d34;
-  --nav-accent: #c3e1ce;
-  --raised-neutral: #22332c;
-  --tank-petrol: #79d2b8;
-  --tank-diesel: #e2ac63;
-  --tank-octane: #b2a2dc;
+  --nav-active: #263955;
+  --nav-accent: #c1dbff;
+  --raised-neutral: #1f2631;
+  --tank-petrol: #6ba5f4;
+  --tank-diesel: #e9ae62;
+  --tank-octane: #b6a2ec;
+  --tank-outline: #8697b2;
+  --tank-ticks: #556781;
+  --tank-shell: #27354b;
+  --tank-highlight: #394f70;
 }
 
 :is(
@@ -296,7 +299,7 @@
 }
 .app-shell .overview-studio .overview-card {
   border-color: var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--text);
   box-shadow: none;
@@ -314,18 +317,22 @@
   margin: 12px 0 18px;
 }
 .overview-sales-hero {
-  --plot-mark: #587d70;
-  --plot-selected: #1d5346;
-  --plot-missing: #706d64;
-  --plot-grid: #d2d7cf;
-  --plot-surface: #f2f5ef;
+  --plot-mark: #3971c5;
+  --plot-selected: #143f80;
+  --plot-missing: #52698a;
+  --plot-grid: #becfe6;
+  --plot-surface: #edf4ff;
+  --plot-depth: #dceafe;
+  --plot-caption: #374e70;
 }
 [data-workspace-theme="dark"] .overview-sales-hero {
-  --plot-mark: #80a698;
-  --plot-selected: #d1ecc3;
-  --plot-missing: #b9c1b3;
-  --plot-grid: #4c5d50;
-  --plot-surface: #1e2b25;
+  --plot-mark: #6ba5f4;
+  --plot-selected: #d5e7ff;
+  --plot-missing: #afc3df;
+  --plot-grid: #475f84;
+  --plot-surface: #1b3152;
+  --plot-depth: #17253d;
+  --plot-caption: #cadaf0;
 }
 .overview-sales-summary {
   display: grid;
@@ -341,6 +348,9 @@
 .overview-sales-summary dt {
   color: var(--text-secondary);
   font-size: 12px;
+}
+.overview-sales-summary dt small {
+  color: inherit;
 }
 .overview-sales-summary dd {
   margin: 3px 0 0;
@@ -362,14 +372,14 @@
   letter-spacing: 0;
 }
 .overview-sales-summary [data-current="true"] dt {
-  color: var(--success);
+  color: var(--primary);
   font-weight: 650;
 }
 .overview-studio .overview-sales-hero .overview-plot {
   padding: 16px 12px 10px;
   border: 1px solid var(--plot-grid);
-  border-radius: 5px;
-  background: var(--plot-surface);
+  border-radius: 9px;
+  background: linear-gradient(150deg, var(--plot-surface), var(--plot-depth));
   color: var(--text);
 }
 .overview-sales-hero .overview-chart-frame {
@@ -377,7 +387,7 @@
   gap: 10px;
 }
 .overview-sales-hero .overview-plot .overview-chart-axis {
-  color: var(--text-secondary);
+  color: var(--plot-caption);
 }
 .overview-sales-hero .overview-chart-scroll {
   overflow: visible;
@@ -479,7 +489,7 @@
   gap: 10px;
   margin-top: 8px;
   font-size: 11px;
-  color: var(--text-secondary);
+  color: var(--plot-caption);
 }
 .overview-plot-legend {
   justify-content: space-between;
@@ -600,20 +610,8 @@
   font-size: 12px;
 }
 .app-shell .overview-stock .tank-vessel-picker {
-  --tank-board: #142f2a;
-  --tank-board-ink: #e8f4ee;
-  --tank-board-muted: #aac8bc;
-  --tank-board-line: #547a6c;
-  gap: 0;
+  gap: clamp(5px, 0.7vw, 10px);
   grid-template-columns: repeat(var(--visible-tanks, 3), minmax(0, 1fr));
-  overflow: hidden;
-  border: 1px solid var(--tank-board-line);
-  border-radius: 7px;
-  background-color: var(--tank-board);
-  background-image:
-    linear-gradient(#77a89612 1px, transparent 1px),
-    linear-gradient(90deg, #77a89612 1px, transparent 1px);
-  background-size: 18px 18px;
 }
 .app-shell .overview-stock .tank-vessel-picker[data-count="1"] {
   --visible-tanks: 1;
@@ -651,15 +649,14 @@
 }
 .app-shell .overview-stock .tank-vessel-option {
   --tank-color: var(--tank-petrol);
-  --tank-fill-ink: color-mix(in srgb, var(--tank-color), #ccf6e7 28%);
-  color: var(--tank-board-ink);
+  --tank-fill-light: color-mix(in srgb, var(--tank-color), #fff 28%);
+  color: var(--text);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "identity" "visual" "reading";
-  background: transparent;
-  border: 0;
-  border-inline-end: 1px solid var(--tank-board-line);
-  border-radius: 0;
+  background: var(--raised-neutral);
+  border: 1px solid var(--border);
+  border-radius: 9px;
   min-height: 0;
   min-width: 0;
   padding: 10px clamp(7px, 1.2vw, 14px);
@@ -672,12 +669,15 @@
   --tank-color: var(--tank-octane);
 }
 .app-shell .overview-stock .tank-vessel-option[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--tank-fill-ink) 13%, transparent);
-  box-shadow: inset 0 -3px var(--tank-fill-ink);
+  background: color-mix(in srgb, var(--tank-color) 9%, var(--surface));
+  border-color: var(--tank-color);
+}
+.app-shell .overview-stock .tank-vessel-option:hover {
+  border-color: var(--tank-color);
 }
 .app-shell .overview-stock .tank-vessel-option:focus-visible {
-  outline-offset: -3px;
-  outline-color: var(--tank-board-ink);
+  outline-offset: 2px;
+  outline-color: var(--focus);
 }
 .overview-stock .overview-tank-identity {
   min-height: 42px;
@@ -689,7 +689,7 @@
   text-align: start;
 }
 .app-shell .overview-stock .tank-vessel-picker .overview-tank-reading > strong {
-  color: var(--tank-board-ink);
+  color: var(--text);
   font-size: clamp(13px, 1.5vw, 21px);
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
@@ -702,57 +702,58 @@
   display: block;
   grid-area: visual;
   width: min(100%, 180px);
-  height: clamp(103px, 11.5vw, 169px);
+  height: clamp(94px, 10.5vw, 151px);
   margin: 5px auto 7px;
 }
 .overview-stock .tank-vessel-cap {
   position: absolute;
   top: 3px;
-  left: 31%;
+  left: calc(38% - 6px);
   width: 24%;
   height: 11px;
-  background: var(--tank-board);
-  border: 1px solid var(--tank-board-muted);
+  background: var(--tank-shell);
+  border: 1px solid var(--tank-outline);
   border-radius: 3px 3px 0 0;
 }
 .app-shell
   .overview-stock
   .tank-vessel-option
   :is(small, .tank-vessel-percentage) {
-  color: var(--tank-board-muted);
+  color: var(--text-secondary);
 }
 .app-shell .overview-stock .tank-vessel-percentage {
-  background: transparent;
-  padding-inline: 0;
+  background: var(--secondary);
+  padding-inline: 4px;
 }
 .app-shell .tank-vessel-shell {
   inset: 12px 14px 6px 1px;
   border-radius: 47% / 18%;
-  border-color: var(--tank-board-muted);
+  border-color: var(--tank-outline);
   background:
     repeating-linear-gradient(
       to top,
       transparent 0 calc(25% - 1px),
-      var(--tank-board-line) calc(25% - 1px) 25%
+      var(--tank-ticks) calc(25% - 1px) 25%
     ),
-    #1c3e35;
+    linear-gradient(110deg, var(--tank-shell), var(--tank-highlight));
+  box-shadow: none;
 }
 .app-shell .tank-vessel-liquid {
   background: linear-gradient(
     90deg,
     var(--tank-color),
-    var(--tank-fill-ink) 40%,
+    var(--tank-fill-light) 40%,
     var(--tank-color)
   );
-  border-block-start: 1px solid var(--tank-board-ink);
+  border-block-start: 1px solid var(--tank-color);
 }
 .app-shell .tank-vessel-picker[data-free="true"] .tank-vessel-liquid {
   inset-block: 0 auto;
   border-block-width: 0 1px;
-  border-block-end-color: var(--tank-fill-ink);
+  border-block-end-color: var(--tank-color);
   background: repeating-linear-gradient(
     135deg,
-    var(--tank-fill-ink) 0 1px,
+    var(--tank-color) 0 1px,
     transparent 1px 6px
   );
 }
@@ -765,11 +766,18 @@
 }
 .app-shell .tank-vessel-graphic::before,
 .app-shell .tank-vessel-graphic::after {
-  background: var(--tank-board-line);
+  background: var(--tank-outline);
 }
 .app-shell .tank-vessel-scale {
   inset: 12px 0 6px auto;
-  opacity: 0.85;
+  border-color: var(--tank-outline);
+  background:
+    linear-gradient(var(--tank-outline), var(--tank-outline)) center / 100% 1px
+      no-repeat,
+    linear-gradient(var(--tank-ticks), var(--tank-ticks)) 100% 25% / 55% 1px
+      no-repeat,
+    linear-gradient(var(--tank-ticks), var(--tank-ticks)) 100% 75% / 55% 1px
+      no-repeat;
 }
 
 @media (max-width: 1050px) {
