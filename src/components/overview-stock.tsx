@@ -114,6 +114,12 @@ export function OverviewStock({
               const room =
                 fill == null ? null : Math.max(0, item.capacity - item.stock);
               const amount = showFree ? room : item.stock;
+              const gaugeLevel =
+                fill == null
+                  ? null
+                  : showFree
+                    ? Math.max(0, 100 - fill)
+                    : Math.min(100, fill);
               return (
                 <button
                   key={item.id}
@@ -129,18 +135,20 @@ export function OverviewStock({
                       <small>{item.name}</small>
                     )}
                   </span>
-                  <span className="tank-vessel-graphic" aria-hidden="true">
+                  <span
+                    className="tank-vessel-graphic"
+                    aria-hidden="true"
+                    data-level-unavailable={gaugeLevel == null || undefined}
+                    style={
+                      gaugeLevel == null
+                        ? undefined
+                        : ({ "--tank-fill": `${gaugeLevel}%` } as CSSProperties)
+                    }
+                  >
                     <span className="tank-vessel-cap" />
                     <span className="tank-vessel-shell">
-                      {fill != null && (
-                        <span
-                          className="tank-vessel-liquid"
-                          style={
-                            {
-                              "--tank-fill": `${showFree ? Math.max(0, 100 - fill) : Math.min(100, fill)}%`,
-                            } as CSSProperties
-                          }
-                        />
+                      {gaugeLevel != null && (
+                        <span className="tank-vessel-liquid" />
                       )}
                     </span>
                     <span className="tank-vessel-scale" />

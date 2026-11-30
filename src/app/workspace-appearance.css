@@ -43,36 +43,32 @@
   :root:has(.app-shell[data-workspace-theme="dark"]) .dialog-content
 ) {
   color-scheme: dark;
-  --background: #11151c;
-  --surface: #191e27;
-  --surface-raised: #232b39;
-  --text: #f2f5fa;
-  --text-secondary: #b1bed0;
-  --primary: #a3c9ff;
-  --on-primary: #142d53;
-  --secondary: #252d3b;
-  --on-secondary: #dee6f2;
-  --border: #343e50;
-  --control-border: #8394ae;
-  --focus: #a3c9ff;
+  --background: #111111;
+  --surface: #191919;
+  --surface-raised: #262626;
+  --text: #f2f0ec;
+  --text-secondary: #b9b7b2;
+  --primary: #c7d9ef;
+  --on-primary: #182637;
+  --secondary: #242424;
+  --on-secondary: #e3e0da;
+  --border: #373635;
+  --control-border: #827f7a;
+  --focus: #b0d3fb;
   --success: #cadfc6;
   --success-surface: #293a29;
   --warning: #fcd090;
   --warning-surface: #40301b;
   --error: #ffc8c3;
   --error-surface: #4b2524;
-  --info: #b5ddff;
-  --info-surface: #203849;
-  --nav-active: #263955;
-  --nav-accent: #c1dbff;
-  --raised-neutral: #1f2631;
-  --tank-petrol: #6ba5f4;
-  --tank-diesel: #e9ae62;
-  --tank-octane: #b6a2ec;
-  --tank-outline: #8697b2;
-  --tank-ticks: #556781;
-  --tank-shell: #27354b;
-  --tank-highlight: #394f70;
+  --info: #c7d9ef;
+  --info-surface: #262b33;
+  --nav-active: #282828;
+  --nav-accent: var(--text);
+  --raised-neutral: #222222;
+  --tank-petrol: #92aec9;
+  --tank-diesel: #c4a174;
+  --tank-octane: #b4a4c3;
 }
 
 :is(
@@ -326,13 +322,11 @@
   --plot-caption: #374e70;
 }
 [data-workspace-theme="dark"] .overview-sales-hero {
-  --plot-mark: #6ba5f4;
-  --plot-selected: #d5e7ff;
-  --plot-missing: #afc3df;
-  --plot-grid: #475f84;
-  --plot-surface: #1b3152;
-  --plot-depth: #17253d;
-  --plot-caption: #cadaf0;
+  --plot-mark: #9da8b7;
+  --plot-selected: var(--text);
+  --plot-missing: #8e8b86;
+  --plot-grid: #41403e;
+  --plot-caption: var(--text-secondary);
 }
 .overview-sales-summary {
   display: grid;
@@ -778,6 +772,171 @@
       no-repeat,
     linear-gradient(var(--tank-ticks), var(--tank-ticks)) 100% 75% / 55% 1px
       no-repeat;
+}
+
+.app-shell[data-workspace-theme="dark"] .overview-card {
+  border-radius: 8px;
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-studio
+  .overview-current-shift
+  .button {
+  background: var(--text);
+  color: var(--background);
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-studio
+  .overview-current-shift
+  .button:hover {
+  background: var(--on-secondary);
+}
+.app-shell[data-workspace-theme="dark"] .overview-stock .tank-vessel-picker {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-block: 1px solid var(--border);
+}
+.app-shell[data-workspace-theme="dark"] .overview-stock .tank-vessel-option {
+  grid-template-columns: minmax(82px, 1fr) minmax(36px, 1.6fr) minmax(
+      78px,
+      0.86fr
+    );
+  grid-template-areas: "identity visual reading";
+  grid-template-rows: auto;
+  align-content: center;
+  align-items: center;
+  gap: clamp(6px, 1vw, 12px);
+  padding: 10px clamp(8px, 1vw, 12px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-option
+  + .tank-vessel-option {
+  border-block-start: 1px solid var(--border);
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-option:is(:hover, [aria-pressed="true"]) {
+  background: var(--raised-neutral);
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-option[aria-pressed="true"] {
+  box-shadow: inset 2px 0 var(--tank-color);
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-option:focus-visible {
+  outline-offset: -3px;
+}
+.app-shell[data-workspace-theme="dark"] .overview-tank-identity {
+  min-height: 0;
+}
+.app-shell[data-workspace-theme="dark"] .overview-stock .overview-tank-reading {
+  justify-items: end;
+  text-align: end;
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-picker
+  .overview-tank-reading
+  > strong {
+  font-size: clamp(13px, 1.22vw, 17px);
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-percentage {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.app-shell[data-workspace-theme="dark"] .overview-stock .tank-vessel-graphic {
+  width: 100%;
+  height: 12px;
+  margin: 0;
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--control-border) 0 1px,
+        transparent 1px 25%
+      )
+      top / 100% 3px no-repeat,
+    linear-gradient(var(--control-border), var(--control-border)) right top /
+      1px 3px no-repeat;
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-graphic
+  > span {
+  display: none;
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-graphic::before,
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-graphic::after {
+  inset: auto auto 0 0;
+  height: 5px;
+  border-radius: 1px;
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-graphic::before {
+  width: 100%;
+  background: var(--border);
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  .tank-vessel-graphic::after {
+  width: var(--tank-fill, 0%);
+  background: var(--tank-color);
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  [data-free="true"]
+  .tank-vessel-graphic::after {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--tank-color) 0 1px,
+    transparent 1px 3px
+  );
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-stock
+  [data-level-unavailable] {
+  opacity: 0.45;
+}
+.app-shell[data-workspace-theme="dark"] .overview-sales-hero .overview-plot {
+  border-inline: 0;
+  border-radius: 0;
+  padding-inline: 0;
+  background: none;
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-sales-hero
+  .overview-grid-lines
+  > span:not(:last-child) {
+  border-style: solid;
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-sales-hero
+  .overview-bar-track
+  > span {
+  border-radius: 2px 2px 0 0;
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-sales-hero
+  .overview-breakdown-toggle {
+  border-color: var(--border);
+}
+.app-shell[data-workspace-theme="dark"]
+  .overview-sales-hero
+  .overview-breakdown-toggle[aria-pressed="true"] {
+  background: var(--secondary);
+  color: var(--text);
 }
 
 @media (max-width: 1050px) {
