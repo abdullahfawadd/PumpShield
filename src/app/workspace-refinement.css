@@ -369,11 +369,22 @@ body:has(.auth-reset[data-workspace-theme="dark"]) {
   .app-shell [data-workspace-view="credit"] .stats-grid.three {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .app-shell [data-workspace-view="credit"] .stats-grid.three > .stat-card {
+    grid-column: auto;
+  }
   .app-shell
     [data-workspace-view="credit"]
     .stats-grid.three
     > .stat-card:first-child {
     grid-column: 1 / -1;
+  }
+  .app-shell .credit-section-actions {
+    flex-direction: column;
+  }
+  .app-shell .credit-section-actions .account-actions {
+    border: 0;
+    padding: 0;
+    justify-content: start;
   }
   .app-shell .workspace-content :is(.account-grid, .settings-grid) > .panel {
     min-width: 0;
