@@ -5,7 +5,7 @@ import { fuelGradeName } from "@/lib/fuel-grades";
 import { getLatestTankReconciliation } from "@/lib/overview-model";
 import type { Nozzle, Shift, Tank } from "@/lib/types";
 import { date, number } from "@/lib/utils";
-import { ArrowUpRight, Droplets } from "./icons";
+import { ArrowUpRight } from "./icons";
 import { Button } from "./ui/button";
 
 const litres = (value: number) =>
@@ -54,12 +54,7 @@ export function OverviewStock({
       aria-labelledby="overview-stock-title"
     >
       <div className="overview-section-title">
-        <div className="overview-panel-heading">
-          <span className="overview-panel-icon">
-            <Droplets size={17} aria-hidden="true" />
-          </span>
-          <h2 id="overview-stock-title">Tank stock</h2>
-        </div>
+        <h2 id="overview-stock-title">Tank stock</h2>
         <Button variant="ghost" size="sm" onClick={() => onStock()}>
           View stock <ArrowUpRight size={15} />
         </Button>
@@ -74,18 +69,7 @@ export function OverviewStock({
               </strong>
               <span>of {litres(capacity)} capacity</span>
             </div>
-            {occupied != null && (
-              <>
-                <b>{number(occupied, 1)}% full</b>
-                <div
-                  className="overview-capacity-meter"
-                  aria-hidden="true"
-                  style={
-                    { "--fill": `${Math.min(100, occupied)}%` } as CSSProperties
-                  }
-                />
-              </>
-            )}
+            {occupied != null && <b>{number(occupied, 1)}% full</b>}
           </div>
           <div
             className="overview-tank-picker tank-vessel-picker"
@@ -112,6 +96,7 @@ export function OverviewStock({
                     )}
                   </span>
                   <span className="tank-vessel-graphic" aria-hidden="true">
+                    <span className="tank-vessel-cap" />
                     <span
                       className="tank-vessel-shell"
                       data-full={fill != null && fill >= 100}

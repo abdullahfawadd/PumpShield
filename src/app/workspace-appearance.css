@@ -1,0 +1,692 @@
+/* Paper and graphite share semantic colors across workspace routes and portals. */
+:is(.app-shell, :root:has(.app-shell[data-workspace-theme]) .dialog-content) {
+  --paper: #f3f1ec;
+  --stone: #dad6cd;
+  --graphite: #1f1e1c;
+  --indigo: #3a4fd1;
+  --sky: #4c93c9;
+  --coral: #e2664b;
+  --amber: #e0a23a;
+  --sage: #6e8a6a;
+  --crimson: #c23b3b;
+  --background: var(--paper);
+  --surface: #fff;
+  --surface-raised: #fff;
+  --text: var(--graphite);
+  --text-secondary: #56524b;
+  --primary: var(--indigo);
+  --on-primary: #fff;
+  --secondary: #f0eeea;
+  --on-secondary: #3c3933;
+  --border: #e2ded6;
+  --control-border: #807c74;
+  --focus: #3245ac;
+  --success: #445941;
+  --success-surface: #e8f1e5;
+  --warning: #6f4a03;
+  --warning-surface: #fff0d9;
+  --error: #912727;
+  --error-surface: #fce8e6;
+  --info: #1e5780;
+  --info-surface: #e9f3fc;
+  --nav-active: #e4ede4;
+  --nav-accent: #294f41;
+  --raised-neutral: #f8f7f4;
+  --console-line: var(--border);
+  --console-ink: var(--text);
+  --tank-petrol: #4c93c9;
+  --tank-diesel: #e0a23a;
+  --tank-octane: var(--coral);
+  --panel-shadow: 0 12px 34px #32282409;
+  color: var(--text);
+}
+
+:is(
+  .app-shell[data-workspace-theme="dark"],
+  :root:has(.app-shell[data-workspace-theme="dark"]) .dialog-content
+) {
+  color-scheme: dark;
+  --background: #171715;
+  --surface: #232220;
+  --surface-raised: #2c2a28;
+  --text: #f8f7f4;
+  --text-secondary: #c1bdb5;
+  --primary: #a5bbff;
+  --on-primary: #141e59;
+  --secondary: #302e2a;
+  --on-secondary: #e7e3dc;
+  --border: #403d38;
+  --control-border: #85817a;
+  --focus: #a5bbff;
+  --success: #cadfc6;
+  --success-surface: #293a29;
+  --warning: #fcd090;
+  --warning-surface: #40301b;
+  --error: #ffc8c3;
+  --error-surface: #4b2524;
+  --info: #b5ddff;
+  --info-surface: #203849;
+  --nav-active: #293d34;
+  --nav-accent: #c3e1ce;
+  --raised-neutral: #2a2825;
+  --tank-petrol: #6ba8d9;
+  --tank-octane: #ffa28c;
+  --panel-shadow: 0 12px 32px #0002;
+}
+
+:is(
+  .app-shell .sidebar,
+  :root:has(.app-shell[data-workspace-theme]) .dialog-content.navigation-drawer
+) {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+:is(
+    .app-shell .sidebar,
+    :root:has(.app-shell[data-workspace-theme])
+      .dialog-content.navigation-drawer
+  )
+  :is(.brand, .profile, .profile-label strong) {
+  color: var(--text);
+  border-color: var(--border);
+}
+:is(
+    .app-shell .sidebar,
+    :root:has(.app-shell[data-workspace-theme])
+      .dialog-content.navigation-drawer
+  )
+  .brand-mark {
+  color: var(--primary);
+}
+:is(
+    .app-shell .sidebar,
+    :root:has(.app-shell[data-workspace-theme])
+      .dialog-content.navigation-drawer
+  )
+  :is(.nav-item, .profile-label small, .profile .button) {
+  color: var(--text-secondary);
+}
+:is(
+    .app-shell .sidebar,
+    :root:has(.app-shell[data-workspace-theme])
+      .dialog-content.navigation-drawer
+  )
+  :is(.nav-item, .profile .button):hover {
+  background: var(--secondary);
+  color: var(--text);
+}
+:is(
+    .app-shell .sidebar,
+    :root:has(.app-shell[data-workspace-theme])
+      .dialog-content.navigation-drawer
+  )
+  .nav-item.active {
+  background: var(--nav-active);
+  color: var(--nav-accent);
+  border-radius: 10px;
+}
+:is(
+    .app-shell .sidebar,
+    :root:has(.app-shell[data-workspace-theme])
+      .dialog-content.navigation-drawer
+  )
+  .profile-avatar,
+:root:has(.app-shell[data-workspace-theme])
+  .dialog-content.navigation-drawer
+  .dialog-close {
+  background: var(--secondary);
+  color: var(--text);
+  border-color: var(--border);
+}
+:is(
+    .app-shell .sidebar,
+    :root:has(.app-shell[data-workspace-theme])
+      .dialog-content.navigation-drawer
+  )
+  :focus-visible {
+  outline-color: var(--focus);
+}
+.app-shell .topbar {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.app-shell .topbar .workspace-appearance-button {
+  flex: none;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  padding: 0;
+  color: var(--text);
+}
+.app-shell .topbar .workspace-appearance-button:hover {
+  background: var(--secondary);
+}
+.app-shell .topbar .station-select select {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.app-shell .ledger-mobile-nav {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.app-shell .ledger-mobile-nav > button {
+  color: var(--text-secondary);
+}
+.app-shell .ledger-mobile-nav > button[aria-current="page"] {
+  color: var(--nav-accent);
+  background: var(--nav-active);
+}
+:root:has(.app-shell[data-workspace-theme]) .dialog-content {
+  background: var(--surface);
+  border-color: var(--border);
+}
+:is(.app-shell, :root:has(.app-shell[data-workspace-theme]) .dialog-content)
+  :is(.manifest-section, .manifest-summary) {
+  background: var(--raised-neutral);
+}
+.app-shell .ogra-readout {
+  background: #263681;
+}
+
+.overview-studio {
+  --overview-ink: var(--text);
+  --overview-muted: var(--text-secondary);
+  --overview-paper: var(--surface);
+  --overview-stone: var(--secondary);
+  --overview-forest: var(--primary);
+  --overview-accent: var(--nav-active);
+  --overview-border: var(--border);
+  --chart-primary: var(--primary);
+  --viz-petrol: var(--tank-petrol);
+  --viz-diesel: var(--tank-diesel);
+  --viz-octane: var(--tank-octane);
+}
+.app-shell .workspace-overview .page-heading {
+  margin-block: 9px 0;
+}
+.app-shell .workspace-overview .page-heading h1 {
+  font-size: clamp(29px, 3.1vw, 43px);
+  font-weight: 610;
+  letter-spacing: -0.054em;
+}
+.app-shell .overview-studio {
+  gap: clamp(13px, 1.5vw, 19px);
+}
+.overview-studio .overview-toolbar {
+  margin-top: -2px;
+}
+.app-shell .overview-operations {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.app-shell .overview-studio .overview-current-shift {
+  background: none;
+  border: 0;
+  border-inline-start: 3px solid var(--sage);
+  border-radius: 5px 0 0 5px;
+  min-height: 0;
+  padding: 12px 15px;
+  color: var(--text);
+}
+.app-shell .overview-studio .overview-current-shift[data-overdue="true"] {
+  border-inline-start-color: var(--amber);
+}
+.overview-studio .overview-current-shift::before {
+  display: none;
+}
+.app-shell .overview-studio .overview-current-shift h2 {
+  font-size: clamp(16px, 1.55vw, 20px);
+}
+.app-shell
+  .overview-studio
+  .overview-current-shift
+  :is(h2, p, .overview-shift-label) {
+  color: var(--text);
+}
+.app-shell .overview-studio .overview-current-shift[data-overdue="true"] p {
+  color: var(--warning);
+}
+.app-shell .overview-studio .overview-current-shift .button {
+  background: var(--nav-active);
+  color: var(--nav-accent);
+}
+.app-shell .overview-workload,
+.app-shell .overview-workload > button {
+  background: transparent;
+  border-color: var(--border);
+  border-radius: 0;
+}
+.app-shell .overview-workload {
+  border-width: 0 0 0 1px;
+}
+.app-shell .overview-workload > button:enabled:hover {
+  background: var(--raised-neutral);
+}
+.app-shell .overview-workload-item > span:nth-child(2) {
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 5px;
+}
+.overview-studio :is(.overview-workload-icon, .overview-panel-icon) {
+  background: var(--secondary);
+  color: var(--primary);
+}
+.app-shell .overview-widget-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: 15px;
+}
+.app-shell .overview-widget-grid > * {
+  grid-column: span 6;
+}
+.app-shell .overview-widget-grid > .overview-performance {
+  grid-column: span 7;
+}
+.app-shell .overview-widget-grid > .overview-stock {
+  grid-column: span 5;
+}
+.app-shell .overview-widget-grid > :only-child {
+  grid-column: 1 / -1;
+}
+.app-shell .overview-studio .overview-card {
+  border-color: var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+}
+.overview-studio .overview-section-title {
+  gap: 6px;
+  min-height: 43px;
+}
+.app-shell
+  .overview-studio
+  :is(.overview-section-title h2, .overview-tank-source-header h3) {
+  color: var(--text);
+}
+.overview-sales-controls {
+  margin: 12px 0 18px;
+}
+.overview-sales-hero {
+  --plot-mark: #587d70;
+  --plot-selected: #1d5346;
+  --plot-missing: #706d64;
+  --plot-grid: #d2d7cf;
+  --plot-surface: #f2f5ef;
+}
+[data-workspace-theme="dark"] .overview-sales-hero {
+  --plot-mark: #80a698;
+  --plot-selected: #d1ecc3;
+  --plot-missing: #b9c1b3;
+  --plot-grid: #4c5d50;
+  --plot-surface: #1e2b25;
+}
+.overview-sales-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: clamp(9px, 2vw, 20px);
+  margin: 0;
+  padding-block: 10px 13px;
+  border-top: 1px solid var(--border);
+}
+.overview-sales-summary > div {
+  min-width: 0;
+}
+.overview-sales-summary dt {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.overview-sales-summary dd {
+  margin: 3px 0 0;
+  color: var(--text);
+  font-size: clamp(19px, 2.55vw, 37px);
+  font-weight: 630;
+  letter-spacing: -0.06em;
+  line-height: 1.07;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.overview-sales-summary div:last-child dd {
+  font-size: 22px;
+}
+.overview-sales-summary dd small {
+  color: var(--text-secondary);
+  font-size: 0.48em;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.overview-sales-summary [data-current="true"] dt {
+  color: var(--success);
+  font-weight: 650;
+}
+.overview-studio .overview-sales-hero .overview-plot {
+  padding: 16px 12px 10px;
+  border: 1px solid var(--plot-grid);
+  border-radius: 5px;
+  background: var(--plot-surface);
+  color: var(--text);
+}
+.overview-sales-hero .overview-chart-frame {
+  --overview-plot-height: clamp(130px, 15vw, 207px);
+  gap: 10px;
+}
+.overview-sales-hero .overview-plot .overview-chart-axis {
+  color: var(--text-secondary);
+}
+.overview-sales-hero .overview-chart-scroll {
+  overflow: visible;
+  padding: 0;
+  min-width: 0;
+}
+.overview-sales-hero .overview-bars {
+  height: var(--overview-plot-height);
+  gap: clamp(2px, 0.45vw, 8px);
+  padding: 0 1px;
+}
+.overview-sales-hero .overview-grid-lines {
+  inset: 0;
+}
+.overview-sales-hero .overview-grid-lines > span {
+  border-color: var(--plot-grid);
+}
+.overview-sales-hero .overview-grid-lines > span:not(:last-child) {
+  border-style: dashed;
+}
+.overview-sales-hero :is(.overview-chart-day, .overview-unrecorded-day) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.overview-sales-hero .overview-unrecorded-day {
+  align-self: end;
+  height: 5px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--plot-missing) 0 1px,
+    transparent 1px 4px
+  );
+}
+.overview-sales-hero .overview-bar-track {
+  width: 100%;
+}
+.overview-sales-hero .overview-plot .overview-bar-track > span {
+  min-width: 0;
+  background: var(--plot-mark);
+  border-radius: 8px 8px 0 0;
+}
+.overview-sales-hero
+  .overview-plot
+  .overview-chart-day[aria-pressed="true"]
+  .overview-bar-track
+  > span,
+.overview-sales-hero
+  .overview-plot
+  .overview-chart-day:hover
+  .overview-bar-track
+  > span {
+  background: var(--plot-selected);
+}
+.overview-sales-hero .overview-chart-day[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -4px;
+  height: 2px;
+  background: var(--plot-selected);
+}
+.overview-sales-hero
+  .overview-plot
+  :is(.overview-chart-day, .overview-chart-scroll):focus-visible {
+  outline-color: var(--focus);
+}
+.overview-chart-dates,
+.overview-plot-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.overview-plot-legend {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.overview-plot-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.overview-plot-legend > span::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--plot-mark);
+}
+.overview-plot-legend > span + span::before {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--plot-missing) 0 1px,
+    transparent 1px 4px
+  );
+}
+.overview-sales-hero .overview-chart-empty {
+  color: var(--text-secondary);
+  border-color: var(--border);
+  background: var(--raised-neutral);
+}
+.overview-recorded-day {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.overview-recorded-day select {
+  min-height: 40px;
+}
+.overview-studio :is(.overview-fuel-mix, .overview-pipeline-stages button) {
+  background: var(--raised-neutral);
+}
+.overview-studio .overview-stock-total {
+  min-height: 73px;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  padding: 9px 0;
+  background: transparent;
+}
+.overview-studio .overview-stock-total b {
+  color: var(--success);
+  background: var(--success-surface);
+  border-radius: 3px;
+}
+.app-shell .overview-stock .tank-vessel-picker {
+  gap: 0;
+  grid-template-columns: repeat(var(--visible-tanks, 3), minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--raised-neutral);
+}
+.app-shell .overview-stock .tank-vessel-picker[data-count="1"] {
+  --visible-tanks: 1;
+}
+.app-shell .overview-stock .tank-vessel-picker[data-count="2"] {
+  --visible-tanks: 2;
+}
+.overview-studio
+  .overview-fuel-mix-keys
+  button:is(:hover, [aria-pressed="true"]) {
+  background: var(--surface-raised);
+}
+.overview-studio .overview-pipeline-stages button[aria-pressed="true"] {
+  background: var(--nav-active);
+}
+.overview-pipeline [data-stage="dispatched"] {
+  --stage-tone: var(--sky);
+}
+.overview-pipeline [data-stage="submitted"] {
+  --stage-tone: var(--amber);
+}
+.overview-pipeline [data-stage="approved"] {
+  --stage-tone: var(--sage);
+}
+.overview-pipeline [data-stage="decanted"] {
+  --stage-tone: var(--primary);
+}
+.overview-stock .overview-stock-variance[data-difference="true"] dd {
+  color: var(--error);
+}
+.overview-studio .receiving-vehicle {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 20px, #8ba8d02a 20px 21px),
+    linear-gradient(135deg, var(--info-surface), var(--raised-neutral));
+}
+.app-shell .overview-stock .tank-vessel-option {
+  --tank-color: var(--tank-petrol);
+  --tank-tint: color-mix(in srgb, var(--tank-color) 18%, var(--surface));
+  color: var(--text);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "identity" "visual" "reading";
+  background: transparent;
+  border: 0;
+  border-inline-end: 1px solid var(--border);
+  border-radius: 0;
+  min-height: 0;
+  min-width: 0;
+  padding: 9px;
+  text-align: start;
+  border-color: var(--border);
+}
+.app-shell .overview-stock .tank-vessel-option.grade-hsd {
+  --tank-color: var(--tank-diesel);
+}
+.app-shell .overview-stock .tank-vessel-option.grade-hobc {
+  --tank-color: var(--tank-octane);
+}
+.app-shell .overview-stock .tank-vessel-option[aria-pressed="true"] {
+  background: var(--tank-tint);
+  box-shadow: inset 0 3px var(--tank-color);
+}
+.app-shell .overview-stock .tank-vessel-option:focus-visible {
+  outline-offset: -3px;
+}
+.overview-stock .overview-tank-identity {
+  min-height: 42px;
+  grid-area: identity;
+  overflow-wrap: anywhere;
+}
+.overview-stock .overview-tank-reading {
+  grid-area: reading;
+  text-align: start;
+}
+.overview-stock .overview-tank-reading strong {
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .overview-stock .tank-vessel-graphic {
+  position: relative;
+  display: block;
+  grid-area: visual;
+  width: min(100%, 150px);
+  height: clamp(82px, 6.8vw, 101px);
+  margin: 2px auto 5px;
+}
+.overview-stock .tank-vessel-cap {
+  position: absolute;
+  top: 3px;
+  left: 31%;
+  width: 24%;
+  height: 11px;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: 3px 3px 0 0;
+}
+.app-shell
+  .overview-stock
+  .tank-vessel-option
+  :is(small, .tank-vessel-percentage) {
+  color: var(--text-secondary);
+}
+.app-shell .tank-vessel-shell {
+  inset: 12px 12px 6px 1px;
+  border-radius: 46% / 22%;
+  border-color: var(--control-border);
+  background:
+    repeating-linear-gradient(
+      to top,
+      transparent 0 calc(25% - 1px),
+      var(--border) calc(25% - 1px) 25%
+    ),
+    var(--surface);
+}
+.app-shell .tank-vessel-liquid {
+  background: var(--tank-color);
+  border-block-start: 1px solid var(--text);
+}
+.app-shell .tank-vessel-liquid::before {
+  background: none;
+}
+.app-shell .tank-vessel-shell::before,
+.app-shell .tank-vessel-shell[data-full="true"]::before {
+  background: none;
+}
+.app-shell .tank-vessel-graphic::before,
+.app-shell .tank-vessel-graphic::after {
+  background: var(--control-border);
+}
+.app-shell .tank-vessel-scale {
+  inset: 12px 0 6px auto;
+  opacity: 0.85;
+}
+
+@media (max-width: 1050px) {
+  .app-shell
+    .overview-widget-grid
+    > :is(.overview-performance, .overview-stock) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 680px) {
+  .app-shell .overview-workload {
+    border-width: 1px 0 0;
+  }
+  .app-shell .overview-workload-item {
+    min-height: 46px;
+    padding: 6px 9px;
+    gap: 6px;
+  }
+  .overview-workload-icon {
+    width: 27px;
+    height: 27px;
+  }
+  .overview-workload-icon svg {
+    width: 16px;
+  }
+  .overview-sales-summary dt {
+    font-size: 11px;
+  }
+  .overview-sales-summary div:last-child dd {
+    font-size: 18px;
+  }
+  .app-shell .overview-widget-grid > * {
+    grid-column: 1 / -1;
+  }
+  .app-shell .topbar .workspace-appearance-button {
+    width: 42px;
+    height: 44px;
+  }
+  .app-shell .topbar-actions {
+    gap: 2px;
+  }
+  .overview-sales-hero .overview-section-title {
+    gap: 5px;
+  }
+}

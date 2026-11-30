@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { number } from "@/lib/utils";
 import {
   FUEL_GRADES,
@@ -8,7 +8,7 @@ import {
   type FuelGrade,
 } from "@/lib/fuel-grades";
 import type { buildOverviewModel, OverviewPeriod } from "@/lib/overview-model";
-import { Activity, ArrowUpRight } from "./icons";
+import { ArrowUpRight } from "./icons";
 import { OverviewPaymentMix } from "./overview-payment-mix";
 
 type Model = ReturnType<typeof buildOverviewModel>;
@@ -37,7 +37,13 @@ export function ShiftPerformance({
   const series = grade === "all" ? model.days : model.gradeDays[grade];
   const selectedDay = series.find((d) => d.date === selected) || series.at(-1);
   const max = Math.max(1, ...series.map((d) => d[metric]));
-  const total = series.reduce((sum, d) => sum + d[metric], 0);
+  const totals = series.reduce(
+    (sum, day) => ({
+      liters: sum.liters + day.liters,
+      revenue: sum.revenue + day.revenue,
+    }),
+    { liters: 0, revenue: 0 },
+  );
   const fuelMix = FUEL_GRADES.map((value) => ({
     grade: value,
     observed: model.gradeDays[value].length > 0,
@@ -46,180 +52,193 @@ export function ShiftPerformance({
   const mixTotal = fuelMix.reduce((sum, item) => sum + item.liters, 0);
   const observedShifts = series.reduce((sum, d) => sum + d.shiftIds.length, 0);
   const hidden = privateMode && metric === "revenue";
-  const gaps = series.map((day, index) =>
-    index === 0
-      ? 0
-      : (Date.parse(day.date) - Date.parse(series[index - 1].date)) /
-          86_400_000 -
-        1,
-  );
-  const chartWidth = Math.max(
-    180,
-    series.length * 50 + gaps.filter((gap) => gap > 0).length * 40,
+  const recorded = new Map(series.map((day) => [day.date, day]));
+  const from = Date.parse(model.startDate);
+  const dates = Array.from({ length: days }, (_, index) =>
+    new Date(from + index * 86_400_000).toISOString().slice(0, 10),
   );
   return (
     <section
       className="overview-card overview-performance"
       aria-labelledby="performance-title"
     >
-      <div className="overview-section-title">
-        <div className="overview-panel-heading">
-          <span className="overview-panel-icon">
-            <Activity size={18} aria-hidden="true" />
-          </span>
+      <div className="overview-sales-hero">
+        <div className="overview-section-title">
           <h2 id="performance-title">Shift sales</h2>
-        </div>
-        <div
-          className="overview-segments"
-          role="group"
-          aria-label="Reporting period"
-        >
-          {([7, 30] as const).map((period) => (
-            <button
-              key={period}
-              aria-pressed={days === period}
-              onClick={() => onDaysChange(period)}
-            >
-              {period} days
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="overview-sales-controls">
-        {!hidden && series.length > 0 && (
-          <div className="overview-chart-head">
-            <div>
-              <strong>
-                {number(total, metric === "liters" ? 1 : 0)}
-                <small>{metric === "liters" ? "L" : "PKR"}</small>
-              </strong>
-              <span>
-                {observedShifts} closed{" "}
-                {observedShifts === 1 ? "shift" : "shifts"}
-              </span>
-            </div>
-          </div>
-        )}
-        <div className="overview-sales-filters">
           <div
             className="overview-segments"
             role="group"
-            aria-label="Chart measure"
+            aria-label="Reporting period"
           >
-            <button
-              aria-pressed={metric === "liters"}
-              onClick={() => setMetric("liters")}
-            >
-              Litres
-            </button>
-            <button
-              aria-pressed={metric === "revenue"}
-              onClick={() => setMetric("revenue")}
-            >
-              Revenue
-            </button>
+            {([7, 30] as const).map((period) => (
+              <button
+                key={period}
+                aria-pressed={days === period}
+                onClick={() => onDaysChange(period)}
+              >
+                {period} days
+              </button>
+            ))}
           </div>
-          <div className="overview-chart-filter">
-            <label htmlFor="overview-fuel-filter" className="sr-only">
-              Fuel grade
-            </label>
-            <select
-              id="overview-fuel-filter"
-              value={grade}
-              onChange={(event) =>
-                setGrade(
-                  isFuelGrade(event.target.value) ? event.target.value : "all",
-                )
-              }
+        </div>
+        <div className="overview-sales-controls">
+          <div className="overview-sales-filters">
+            <div
+              className="overview-segments"
+              role="group"
+              aria-label="Chart measure"
             >
-              <option value="all">All fuels</option>
-              {FUEL_GRADES.map((value) => (
-                <option key={value} value={value}>
-                  {fuelGradeName(value)}
+              <button
+                aria-pressed={metric === "liters"}
+                onClick={() => setMetric("liters")}
+              >
+                Litres
+              </button>
+              <button
+                aria-pressed={metric === "revenue"}
+                onClick={() => setMetric("revenue")}
+              >
+                Revenue
+              </button>
+            </div>
+            <div className="overview-chart-filter">
+              <label htmlFor="overview-fuel-filter" className="sr-only">
+                Fuel grade
+              </label>
+              <select
+                id="overview-fuel-filter"
+                value={grade}
+                onChange={(event) =>
+                  setGrade(
+                    isFuelGrade(event.target.value)
+                      ? event.target.value
+                      : "all",
+                  )
+                }
+              >
+                <option value="all">All fuels</option>
+                {FUEL_GRADES.map((value) => (
+                  <option key={value} value={value}>
+                    {fuelGradeName(value)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+        <dl className="overview-sales-summary">
+          <div data-current={metric === "liters"}>
+            <dt>Fuel dispensed</dt>
+            <dd>
+              {series.length ? number(totals.liters, 1) : "—"} <small>L</small>
+            </dd>
+          </div>
+          <div data-current={metric === "revenue"}>
+            <dt>Recorded revenue</dt>
+            <dd>
+              {privateMode
+                ? "Hidden"
+                : series.length
+                  ? number(totals.revenue)
+                  : "—"}
+              {!privateMode && <small> PKR</small>}
+            </dd>
+          </div>
+          <div>
+            <dt>Closed shifts</dt>
+            <dd>{observedShifts}</dd>
+          </div>
+        </dl>
+        {series.length > 0 && !hidden ? (
+          <div className="overview-plot">
+            <div className="overview-chart-frame">
+              <div className="overview-chart-axis" aria-hidden="true">
+                <span>{number(max)}</span>
+                <span>{number(max / 2)}</span>
+                <span>0</span>
+              </div>
+              <div
+                key={`${days}:${grade}`}
+                className="overview-chart-scroll"
+                role="region"
+                aria-label={`${metric === "liters" ? "Litres" : "Revenue"} by recorded day`}
+                tabIndex={0}
+              >
+                <div className="overview-bars">
+                  <div className="overview-grid-lines" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  {dates.map((day) => {
+                    const d = recorded.get(day);
+                    if (!d)
+                      return (
+                        <span
+                          className="overview-unrecorded-day"
+                          key={day}
+                          aria-hidden="true"
+                        />
+                      );
+                    return (
+                      <button
+                        key={day}
+                        className="overview-chart-day"
+                        aria-pressed={selectedDay?.date === d.date}
+                        aria-label={`${dayLabel(d.date)}: ${number(d[metric], 1)} ${metric === "liters" ? "litres" : "PKR"}, ${d.shiftIds.length} shifts. Show records.`}
+                        onClick={() => setSelected(d.date)}
+                      >
+                        <span className="overview-bar-track">
+                          <span
+                            style={{
+                              height: `max(2px, ${(d[metric] / max) * 100}%)`,
+                            }}
+                          />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="overview-chart-dates" aria-hidden="true">
+                  <span>{dayLabel(model.startDate)}</span>
+                  <span>{dayLabel(model.endDate)}</span>
+                </div>
+              </div>
+            </div>
+            <div className="overview-plot-legend">
+              <span>Recorded sales</span>
+              {dates.length > recorded.size && <span>Unrecorded day</span>}
+            </div>
+          </div>
+        ) : (
+          <div className="overview-chart-empty">
+            {hidden
+              ? "Financial values are hidden in privacy mode."
+              : grade === "all"
+                ? `No closed shifts in the last ${days} days.`
+                : "No sales recorded for this fuel grade in this period."}
+          </div>
+        )}
+      </div>
+      {selectedDay && !hidden && (
+        <div className="overview-chart-selection" aria-live="polite">
+          <div className="overview-recorded-day">
+            <select
+              aria-label="Recorded day"
+              value={selectedDay.date}
+              onChange={(event) => setSelected(event.target.value)}
+            >
+              {series.map((day) => (
+                <option key={day.date} value={day.date}>
+                  {dayLabel(day.date)}
                 </option>
               ))}
             </select>
+            <strong>
+              {number(selectedDay[metric], metric === "liters" ? 1 : 0)}{" "}
+              {metric === "liters" ? "L" : "PKR"}
+            </strong>
           </div>
-        </div>
-      </div>
-      {series.length > 0 && !hidden ? (
-        <div className="overview-plot">
-          <div className="overview-chart-frame">
-            <div className="overview-chart-axis" aria-hidden="true">
-              <span>{number(max)}</span>
-              <span>{number(max / 2)}</span>
-              <span>0</span>
-            </div>
-            <div
-              key={`${days}:${grade}`}
-              className="overview-chart-scroll"
-              dir="rtl"
-              role="region"
-              aria-label={`${metric === "liters" ? "Litres" : "Revenue"} by recorded day`}
-              tabIndex={0}
-            >
-              <div
-                className="overview-bars"
-                dir="ltr"
-                style={{ minWidth: `${chartWidth}px` }}
-              >
-                <div className="overview-grid-lines" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                {series.map((d, index) => (
-                  <Fragment key={d.date}>
-                    {gaps[index] > 0 && (
-                      <div className="overview-chart-gap">
-                        <span aria-hidden="true">{gaps[index]}d</span>
-                        <span className="sr-only">
-                          {gaps[index]} {gaps[index] === 1 ? "day" : "days"}{" "}
-                          without a record in this view
-                        </span>
-                      </div>
-                    )}
-                    <button
-                      className="overview-chart-day"
-                      aria-pressed={selectedDay?.date === d.date}
-                      aria-label={`${dayLabel(d.date)}: ${number(d[metric], 1)} ${metric === "liters" ? "litres" : "PKR"}, ${d.shiftIds.length} shifts. Show records.`}
-                      onClick={() => setSelected(d.date)}
-                    >
-                      <span className="overview-bar-track">
-                        <span
-                          style={{
-                            height: `${Math.max(d[metric] > 0 ? 2 : 0, (d[metric] / max) * 100)}%`,
-                          }}
-                        />
-                      </span>
-                      <small>{dayLabel(d.date)}</small>
-                    </button>
-                  </Fragment>
-                ))}
-              </div>
-            </div>
-          </div>
-          {gaps.some((gap) => gap > 0) && (
-            <p className="overview-plot-note">
-              Dashed gaps mark days without records for this filter.
-            </p>
-          )}
-        </div>
-      ) : (
-        <div className="overview-chart-empty">
-          {hidden
-            ? "Financial values are hidden in privacy mode."
-            : grade === "all"
-              ? `No closed shifts in the last ${days} days.`
-              : "No sales recorded for this fuel grade in this period."}
-        </div>
-      )}
-      {selectedDay && !hidden && (
-        <div className="overview-chart-selection" aria-live="polite">
-          <span>
-            <strong>{dayLabel(selectedDay.date)}</strong> ·{" "}
-            {number(selectedDay[metric], 1)} {metric === "liters" ? "L" : "PKR"}
-          </span>
           <div>
             {selectedDay.shiftIds.map((id) => (
               <button key={id} onClick={() => onOpen("shift_detail", id)}>

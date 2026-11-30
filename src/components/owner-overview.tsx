@@ -265,7 +265,7 @@ export function OwnerOverview({
           </details>
         </div>
       </div>
-      <div className="overview-operations">
+      <section className="overview-operations" aria-label="Station actions">
         <section
           className="overview-current-shift"
           data-overdue={overdue}
@@ -344,7 +344,7 @@ export function OwnerOverview({
             )}
           </button>
         </section>
-      </div>
+      </section>
       {model.excludedInvalidRecords > 0 && (
         <p className="overview-warning" role="status">
           {model.excludedInvalidRecords} invalid legacy shift records excluded.
