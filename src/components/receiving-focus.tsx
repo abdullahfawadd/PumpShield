@@ -1,11 +1,11 @@
 "use client";
-import Image from "next/image";
+
 import { useState } from "react";
+import Image from "next/image";
 import type { Delivery, Station } from "@/lib/types";
 import { deliveryStageLabel } from "@/lib/delivery-stages";
 import { number } from "@/lib/utils";
-import { ArrowRight, ArrowUpRight, MapPin } from "./icons";
-import { Button } from "./ui/button";
+import { ArrowRight, MapPin } from "./icons";
 import { ContractorTracking } from "./tracking";
 import { DeliverySignal } from "./delivery-signal";
 
@@ -22,114 +22,122 @@ export function ReceivingFocus({
   const [mapFor, setMapFor] = useState("");
   const index = Math.max(
     0,
-    deliveries.findIndex((d) => d.id === selectedId),
+    deliveries.findIndex((item) => item.id === selectedId),
   );
   const delivery = deliveries[index];
-  if (!delivery)
-    return <p className="overview-empty">No deliveries to show.</p>;
+  if (!delivery) return <p>No deliveries to show.</p>;
   const chambers = delivery.chamber_count || delivery.chambers?.length || 0;
+  const mapOpen = mapFor === delivery.id;
+
   return (
-    <div className="receiving-focus">
-      <div className="receiving-identity">
+    <div className="station-receiving">
+      <div className="station-delivery-identity">
         <div>
           <strong>{delivery.vehicle}</strong>
           <span>{delivery.delivery_challan_no || delivery.reference}</span>
         </div>
-        {deliveries.length > 1 && (
-          <div className="receiving-controls">
-            <button
-              aria-label="Previous delivery"
-              disabled={index === 0}
-              onClick={() => setSelectedId(deliveries[index - 1].id)}
-            >
-              ←
-            </button>
-            <span>
-              {index + 1} / {deliveries.length}
-            </span>
-            <button
-              aria-label="Next delivery"
-              disabled={index === deliveries.length - 1}
-              onClick={() => setSelectedId(deliveries[index + 1].id)}
-            >
-              →
-            </button>
-          </div>
-        )}
-      </div>
-      <DeliverySignal
-        delivery={delivery}
-        onTrack={() => setMapFor(delivery.id)}
-      />
-      <div className="receiving-vehicle">
-        <span className="receiving-stage" data-stage={delivery.status}>
-          {deliveryStageLabel(delivery.status)}
-        </span>
-        <Image
-          src="/illustrations/fuel-tanker-v1.webp"
-          width={1100}
-          height={550}
-          alt=""
-          sizes="(max-width: 560px) 82vw, (max-width: 1100px) 65vw, 37vw"
-        />
-        <div className="receiving-load">
-          <small>Invoice volume</small>
-          <strong>
-            {number(delivery.invoice)}
-            <span>L</span>
-          </strong>
+        <div>
+          <strong>{number(delivery.invoice, 1)} L</strong>
+          <span>Invoice volume</span>
+        </div>
+        <div className="station-delivery-controls">
+          {delivery.status === "dispatched" && (
+            <Image
+              className="station-tanker-illustration"
+              src="/illustrations/fuel-tanker-v1.webp"
+              alt=""
+              width={1100}
+              height={550}
+              sizes="(max-width: 520px) 110px, 140px"
+            />
+          )}
+          {deliveries.length > 1 && (
+            <div className="station-delivery-pagination">
+              <button
+                aria-label="Previous delivery"
+                disabled={index === 0}
+                onClick={() => setSelectedId(deliveries[index - 1].id)}
+              >
+                ←
+              </button>
+              <span>
+                {index + 1} of {deliveries.length}
+              </span>
+              <button
+                aria-label="Next delivery"
+                disabled={index === deliveries.length - 1}
+                onClick={() => setSelectedId(deliveries[index + 1].id)}
+              >
+                →
+              </button>
+            </div>
+          )}
         </div>
       </div>
-      <div className="receiving-route">
+
+      <div className="station-delivery-route" aria-label="Delivery route">
         <div>
-          <small>From depot</small>
+          <span>Depot</span>
           <strong>{delivery.depot}</strong>
         </div>
-        <ArrowRight size={16} />
+        <span className="station-route-line" aria-hidden="true">
+          <ArrowRight size={15} />
+        </span>
         <div>
-          <small>Receiving station</small>
+          <span>Receiving station</span>
           <strong>{station?.name || "Selected station"}</strong>
         </div>
       </div>
-      <details className="overview-data receiving-fact-details">
+      <div className="station-route-status">
+        <strong>{deliveryStageLabel(delivery.status)}</strong>
+        {delivery.status === "dispatched" && <span>ETA unavailable</span>}
+      </div>
+      <DeliverySignal
+        delivery={delivery}
+        expanded={mapOpen}
+        onTrack={() => setMapFor(mapOpen ? "" : delivery.id)}
+      />
+
+      <details className="station-disclosure">
         <summary>Load readings</summary>
-        <div className="receiving-facts">
-          <span>
-            <small>Compartments</small>
-            <strong>{chambers || "Not recorded"}</strong>
-          </span>
-          <span>
-            <small>Measured arrival</small>
-            <strong>
+        <dl className="station-load-details">
+          <div>
+            <dt>Compartments</dt>
+            <dd>{chambers || "Not recorded"}</dd>
+          </div>
+          <div>
+            <dt>Measured arrival</dt>
+            <dd>
               {delivery.measured == null
                 ? "Not submitted"
                 : `${number(delivery.measured, 1)} L`}
-            </strong>
-          </span>
-          <span>
-            <small>Loading temperature</small>
-            <strong>{number(delivery.loading_temp, 1)} °C</strong>
-          </span>
-        </div>
+            </dd>
+          </div>
+          <div>
+            <dt>Loading temperature</dt>
+            <dd>{number(delivery.loading_temp, 1)} °C</dd>
+          </div>
+        </dl>
       </details>
-      <div className="receiving-actions">
-        <Button
-          variant="secondary"
+      <div className="station-delivery-actions">
+        <button
+          className="station-text-action"
           onClick={() => onOpen("delivery_detail", delivery.id)}
         >
-          View delivery
-          <ArrowUpRight size={15} />
-        </Button>
-        <button
-          className="receiving-map-button"
-          aria-expanded={mapFor === delivery.id}
-          onClick={() => setMapFor(mapFor === delivery.id ? "" : delivery.id)}
-        >
-          <MapPin size={16} />
-          {mapFor === delivery.id ? "Close map" : "Map & sharing"}
+          View delivery <ArrowRight size={16} aria-hidden="true" />
         </button>
+        {delivery.status !== "dispatched" && (
+          <button
+            className="station-text-action"
+            aria-expanded={mapOpen}
+            onClick={() => setMapFor(mapOpen ? "" : delivery.id)}
+          >
+            <MapPin size={16} aria-hidden="true" />{" "}
+            {mapOpen ? "Close map" : "Map and sharing"}
+          </button>
+        )}
       </div>
-      {mapFor === delivery.id && (
+      {mapOpen && (
         <div className="receiving-map" key={delivery.id}>
           <ContractorTracking
             deliveryId={delivery.id}

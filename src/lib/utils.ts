@@ -8,6 +8,13 @@ export const number = (value: number, digits = 0) =>
     value,
   );
 export const money = (value: number) => `Rs ${number(value, 2)}`;
+export function compactRupees(value: number) {
+  if (Math.abs(value) >= 10_000_000)
+    return `Rs ${number(value / 10_000_000, 2)} crore`;
+  if (Math.abs(value) >= 100_000)
+    return `Rs ${number(value / 100_000, 2)} lakh`;
+  return money(value);
+}
 const pakistanOffsetMs = 5 * 60 * 60 * 1000;
 
 export function stationTimeInput(snapshot?: string) {
@@ -32,11 +39,17 @@ export function stationTimeInstant(value: string) {
   return new Date(timestamp).toISOString();
 }
 
-export const date = (value: string) =>
-  new Intl.DateTimeFormat("en-PK", {
-    timeZone: "Asia/Karachi",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
+const stationTime = {
+  timeZone: "Asia/Karachi",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+} as const;
+const timeFormatter = new Intl.DateTimeFormat("en-PK", stationTime);
+const dateFormatter = new Intl.DateTimeFormat("en-PK", {
+  ...stationTime,
+  day: "numeric",
+  month: "short",
+});
+export const time = (value: number) => timeFormatter.format(value);
+export const date = (value: string) => dateFormatter.format(new Date(value));

@@ -603,7 +603,7 @@ export function WorkspaceSyncStatus({
           : queue.problem || refreshFailed
             ? "Check sync"
             : queue.prepared
-              ? "Ready offline"
+              ? "Offline ready"
               : "Preparing device";
   const tone =
     reviewing.length || queue.problem || refreshFailed
@@ -632,9 +632,6 @@ export function WorkspaceSyncStatus({
       >
         <span className={`sync-indicator ${tone}`} />
         <span className="workspace-sync-label">{label}</span>
-        <span className="workspace-sync-short" aria-hidden="true">
-          {queue.online ? "Sync" : "Offline"}
-        </span>
         <ChevronDown
           className="workspace-sync-chevron"
           size={12}

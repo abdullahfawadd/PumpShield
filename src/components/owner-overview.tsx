@@ -1,4 +1,5 @@
 "use client";
+
 import {
   useCallback,
   useMemo,
@@ -7,26 +8,19 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Dashboard, Delivery, Shift, Tank, Station } from "@/lib/types";
-import { date, money, number } from "@/lib/utils";
+import { date, money, number, time } from "@/lib/utils";
 import { useClock } from "@/lib/use-clock";
 import {
   buildOverviewModel,
   defaultOverviewLayout,
+  getTankRunway,
   moveOverviewWidget,
   parseOverviewLayout,
   setOverviewWidgetVisible,
   type OverviewLayout,
   type OverviewWidget,
 } from "@/lib/overview-model";
-import {
-  ArrowUpRight,
-  Activity,
-  ArrowRight,
-  Clock3,
-  ClipboardCheck,
-  Settings2,
-  Truck,
-} from "./icons";
+import { ArrowRight, ClipboardCheck, Settings2, Truck } from "./icons";
 import { Button } from "./ui/button";
 import { ReceivingFocus } from "./receiving-focus";
 import { ShiftPerformance } from "./overview-performance";
@@ -36,38 +30,6 @@ const widgetNames: Record<OverviewWidget, string> = {
   performance: "Shift sales",
   stock: "Tank stock",
   deliveries: "Delivery pipeline",
-  activity: "Recent activity",
-};
-const eventNames: Record<string, string> = {
-  delivery: "Delivery registered",
-  submit_delivery: "Arrival audit submitted",
-  approve_delivery: "Delivery approved",
-  archive_delivery: "Dispatch deleted",
-  void_delivery: "Delivery voided",
-  decant: "Stock received",
-  open_shift: "Shift opened",
-  close_shift: "Shift submitted",
-  review_shift: "Shift verified",
-  parchi: "Credit fill recorded",
-  payment: "Payment recorded",
-  account: "Account created",
-  vehicle: "Vehicle authorized",
-  price: "Price recorded",
-  invite: "Staff invitation issued",
-  station: "Station added",
-  tank: "Tank configured",
-  nozzle: "Nozzle configured",
-  work_item_create: "Work item created",
-  work_item_transition: "Work item progressed",
-  work_item_comment: "Work item note added",
-  create_gatepass: "Driver sharing link issued",
-  station_position: "Station location updated",
-  offline_parchi: "Credit fill posted",
-  offline_arrival: "Arrival audit posted",
-  offline_shift: "Shift close posted",
-  accept_invite: "Staff invitation accepted",
-  decline_invite: "Staff invitation declined",
-  create_workspace: "Workspace created",
 };
 const storageEvent = "pumpshield:overview-layout";
 function subscribe(listener: () => void) {
@@ -126,6 +88,7 @@ export function OwnerOverview({
   const visibleWidgets = layout.order.filter(
     (id) => !layout.hidden.includes(id),
   );
+
   function saveLayout(next: OverviewLayout) {
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
@@ -137,17 +100,29 @@ export function OwnerOverview({
       setLayoutNote("Saved for this session. Browser storage is unavailable.");
     }
   }
+
   const model = useMemo(
     () => buildOverviewModel({ shifts, deliveries, days, now: loadedAt }),
     [shifts, deliveries, days, loadedAt],
   );
+  const runway = useMemo(
+    () => getTankRunway(tanks, shifts, loadedAt),
+    [tanks, shifts, loadedAt],
+  );
   const clock = useClock();
   const currentShift = shifts.find((shift) => shift.status === "open");
+  const shiftName = data.workspace.includes("Design Lab")
+    ? currentShift?.name.replace(/^design lab\s*·\s*/i, "")
+    : currentShift?.name;
   const dueAt = currentShift ? Date.parse(currentShift.due_at) : NaN;
   const overdue = dueAt <= clock;
-  const active = deliveries.filter((d) =>
-    ["dispatched", "submitted", "approved"].includes(d.status),
+  const active = deliveries.filter((delivery) =>
+    ["dispatched", "submitted", "approved"].includes(delivery.status),
   );
+  const approved = active.filter((delivery) => delivery.status === "approved");
+  const listed = stage
+    ? deliveries.filter((delivery) => delivery.status === stage)
+    : active;
   const reviewDeliveries = model.review.deliveries.slice(
     0,
     showAllReviews ? undefined : 4,
@@ -156,28 +131,7 @@ export function OwnerOverview({
     0,
     showAllReviews ? undefined : Math.max(0, 4 - reviewDeliveries.length),
   );
-  const listed = stage ? deliveries.filter((d) => d.status === stage) : active;
-  const source = (id: string) => {
-    const delivery = data.deliveries.find((record) => record.id === id);
-    if (delivery)
-      return {
-        title: delivery.reference,
-        view:
-          delivery.station_id === station?.id ? "delivery_detail" : undefined,
-      };
-    const shift = data.shifts.find((record) => record.id === id);
-    if (shift)
-      return {
-        title: shift.name,
-        view:
-          shift.station_id === station?.id && shift.status !== "open"
-            ? "shift_detail"
-            : undefined,
-      };
-    const account = data.accounts.find((record) => record.id === id);
-    return { title: account?.name, view: undefined };
-  };
-  const approved = active.filter((delivery) => delivery.status === "approved");
+
   function showPanel(panel: HTMLElement | null) {
     if (!panel) return;
     panel.scrollIntoView({ block: "start" });
@@ -191,107 +145,88 @@ export function OwnerOverview({
       onOpen("delivery_detail", approved[0].id);
     }
   }
+
   return (
-    <div className="overview-studio">
-      <div className="overview-toolbar">
-        <div className="overview-live">
-          <Clock3 size={15} aria-hidden="true" />
-          Refreshed{" "}
-          <span>
-            {new Intl.DateTimeFormat("en-PK", {
-              timeZone: "Asia/Karachi",
-              hour: "2-digit",
-              minute: "2-digit",
-            }).format(loadedAt)}
-          </span>
-        </div>
-        <div className="overview-tools">
-          <details className="overview-customize">
-            <summary>
-              <Settings2 size={17} />
-              Customize
-            </summary>
-            <div className="overview-customizer">
-              <strong>Your overview</strong>
-              <p>Show, hide or reorder panels.</p>
-              {layout.order.map((id, index) => (
-                <div className="overview-widget-option" key={id}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={!layout.hidden.includes(id)}
-                      onChange={(e) =>
-                        saveLayout(
-                          setOverviewWidgetVisible(
-                            layout,
-                            id,
-                            e.target.checked,
-                          ),
-                        )
-                      }
-                    />
-                    {widgetNames[id]}
-                  </label>
-                  <button
-                    aria-label={`Move ${widgetNames[id]} up`}
-                    disabled={index === 0}
-                    onClick={() =>
-                      saveLayout(moveOverviewWidget(layout, id, -1))
+    <div className="station-overview">
+      <div className="station-overview-toolbar">
+        <span>Updated {time(loadedAt)}</span>
+        <details className="overview-customize">
+          <summary>
+            <Settings2 size={16} aria-hidden="true" /> Customize
+          </summary>
+          <div className="overview-customizer">
+            <strong>Overview panels</strong>
+            {layout.order.map((id, index) => (
+              <div className="overview-widget-option" key={id}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={!layout.hidden.includes(id)}
+                    onChange={(event) =>
+                      saveLayout(
+                        setOverviewWidgetVisible(
+                          layout,
+                          id,
+                          event.target.checked,
+                        ),
+                      )
                     }
-                  >
-                    ↑
-                  </button>
-                  <button
-                    aria-label={`Move ${widgetNames[id]} down`}
-                    disabled={index === layout.order.length - 1}
-                    onClick={() =>
-                      saveLayout(moveOverviewWidget(layout, id, 1))
-                    }
-                  >
-                    ↓
-                  </button>
-                </div>
-              ))}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => saveLayout(defaultOverviewLayout())}
-              >
-                Reset layout
-              </Button>
-              <p className="overview-save-note" role="status">
-                {layoutNote}
-              </p>
-            </div>
-          </details>
-        </div>
+                  />
+                  {widgetNames[id]}
+                </label>
+                <button
+                  aria-label={`Move ${widgetNames[id]} up`}
+                  disabled={index === 0}
+                  onClick={() => saveLayout(moveOverviewWidget(layout, id, -1))}
+                >
+                  ↑
+                </button>
+                <button
+                  aria-label={`Move ${widgetNames[id]} down`}
+                  disabled={index === layout.order.length - 1}
+                  onClick={() => saveLayout(moveOverviewWidget(layout, id, 1))}
+                >
+                  ↓
+                </button>
+              </div>
+            ))}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => saveLayout(defaultOverviewLayout())}
+            >
+              Reset layout
+            </Button>
+            <p className="overview-save-note" role="status">
+              {layoutNote}
+            </p>
+          </div>
+        </details>
       </div>
-      <section className="overview-operations" aria-label="Station actions">
-        <section
-          className="overview-current-shift"
+      <section className="station-action-list" aria-label="Station actions">
+        <div
+          className="station-action-row station-shift-row"
           data-overdue={overdue}
-          aria-labelledby="overview-current-shift-title"
         >
-          <div className="overview-shift-copy">
-            <span className="overview-shift-label">
-              <Clock3 size={15} aria-hidden="true" /> Current shift
-            </span>
-            <h2 id="overview-current-shift-title">
-              {currentShift?.name ?? "No open shift"}
+          <div>
+            {overdue && <span className="station-overdue">Overdue</span>}
+            <h2>
+              {overdue
+                ? "Close the current shift"
+                : currentShift
+                  ? "Current shift"
+                  : "No open shift"}
             </h2>
-            {currentShift && (
+            {currentShift && <p className="station-shift-name">{shiftName}</p>}
+            {currentShift && Number.isFinite(dueAt) && (
               <p>
-                {overdue
-                  ? "Overdue · close required"
-                  : Number.isFinite(dueAt)
-                    ? `Open · due ${date(currentShift.due_at)}`
-                    : "Open"}
+                {overdue ? "Was due" : "Due"} {date(currentShift.due_at)}
               </p>
             )}
           </div>
           {station && (
             <Button
-              size="sm"
+              className="station-shift-action"
               onClick={() =>
                 onOpen(
                   currentShift ? "close_shift" : "open_shift",
@@ -300,143 +235,113 @@ export function OwnerOverview({
               }
             >
               {currentShift ? "Close shift" : "Open shift"}
-              <ArrowUpRight size={15} />
             </Button>
           )}
-        </section>
-        <section
-          className="overview-workload"
-          aria-label="Work awaiting action"
-        >
-          <button
-            type="button"
-            className="overview-workload-item"
-            data-pending={model.review.count > 0}
-            disabled={model.review.count === 0}
-            onClick={() => showPanel(reviewPanel.current)}
-          >
-            <span className="overview-workload-icon">
-              <ClipboardCheck size={19} aria-hidden="true" />
-            </span>
+        </div>
+        {approved.length > 0 && (
+          <div className="station-action-row">
             <span>
-              <small>Awaiting review</small>
-              <strong>{model.review.count}</strong>
+              <strong>{approved.length}</strong>{" "}
+              {approved.length === 1 ? "delivery" : "deliveries"} ready to
+              receive
             </span>
-            {model.review.count > 0 && (
-              <span className="overview-workload-action">
-                View queue <ArrowRight size={14} aria-hidden="true" />
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            className="overview-workload-item"
-            data-pending={approved.length > 0}
-            disabled={approved.length === 0}
-            onClick={showApproved}
-          >
-            <span className="overview-workload-icon">
-              <Truck size={19} aria-hidden="true" />
-            </span>
+            <button className="station-text-action" onClick={showApproved}>
+              View deliveries <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        {model.review.count > 0 && (
+          <div className="station-action-row">
             <span>
-              <small>Ready to receive</small>
-              <strong>{approved.length}</strong>
+              <strong>{model.review.count}</strong> awaiting review
             </span>
-            {approved.length > 0 && (
-              <span className="overview-workload-action">
-                View deliveries <ArrowRight size={14} aria-hidden="true" />
-              </span>
-            )}
-          </button>
-        </section>
+            <button
+              className="station-text-action"
+              onClick={() => showPanel(reviewPanel.current)}
+            >
+              View queue <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </section>
       {model.excludedInvalidRecords > 0 && (
-        <p className="overview-warning" role="status">
+        <p className="station-record-warning" role="status">
           {model.excludedInvalidRecords} invalid legacy shift records excluded.
           Verify the source records before reporting.
         </p>
       )}
       {model.review.count > 0 && (
         <section
-          className="overview-review"
+          className="station-panel station-review"
           tabIndex={-1}
           ref={reviewPanel}
           aria-labelledby="overview-reviews"
         >
-          <div className="overview-section-title">
+          <div className="station-panel-heading">
             <h2 id="overview-reviews">Review queue</h2>
-            <span className="overview-count has-reviews">
-              {model.review.count} pending
-            </span>
+            <span>{model.review.count} pending</span>
           </div>
-          <div className="overview-review-list">
-            {reviewDeliveries.map((d) => (
+          <div className="station-review-list">
+            {reviewDeliveries.map((delivery) => (
               <button
-                key={d.id}
-                className="overview-review-item"
-                onClick={() => onOpen("delivery_detail", d.id)}
+                key={delivery.id}
+                onClick={() => onOpen("delivery_detail", delivery.id)}
               >
-                <span className="overview-review-icon">
-                  <Truck size={20} />
-                </span>
+                <Truck size={20} aria-hidden="true" />
                 <span>
-                  <small>Arrival audit</small>
-                  <strong>
-                    {d.vehicle} · {d.reference}
-                  </strong>
-                  {d.shortage != null && d.shortage > 0 && (
-                    <span>{number(d.shortage, 1)} L unexplained shortage</span>
+                  <strong>{delivery.vehicle}</strong>
+                  <small>{delivery.reference}</small>
+                  {delivery.shortage != null && delivery.shortage > 0 && (
+                    <span>
+                      {number(delivery.shortage, 1)} L unexplained shortage
+                    </span>
                   )}
                 </span>
-                <ArrowUpRight size={18} />
+                <ArrowRight size={16} aria-hidden="true" />
               </button>
             ))}
-            {reviewShifts.map((s) => (
+            {reviewShifts.map((shift) => (
               <button
-                key={s.id}
-                className="overview-review-item"
-                onClick={() => onOpen("shift_detail", s.id)}
+                key={shift.id}
+                onClick={() => onOpen("shift_detail", shift.id)}
               >
-                <span className="overview-review-icon">
-                  <Clock3 size={20} />
-                </span>
+                <ClipboardCheck size={20} aria-hidden="true" />
                 <span>
-                  <small>Shift reconciliation</small>
-                  <strong>{s.name}</strong>
-                  <span>
-                    {s.result &&
-                      `${privateMode ? "••••••" : money(s.result.cash_variance)} cash variance`}
-                  </span>
+                  <strong>{shift.name}</strong>
+                  {shift.result && (
+                    <small>
+                      {privateMode
+                        ? "Cash variance hidden"
+                        : `${money(shift.result.cash_variance)} cash variance`}
+                    </small>
+                  )}
                 </span>
-                <ArrowUpRight size={18} />
+                <ArrowRight size={16} aria-hidden="true" />
               </button>
             ))}
           </div>
-
           {model.review.count > 4 && (
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              className="station-text-action"
               onClick={() => setShowAllReviews((value) => !value)}
             >
               {showAllReviews
                 ? "Show fewer reviews"
                 : `Show all ${model.review.count} reviews`}
-            </Button>
+            </button>
           )}
         </section>
       )}
-      <div className="overview-widget-grid">
+      <div className="station-panels">
         {!visibleWidgets.length && (
-          <div className="overview-card overview-layout-empty">
+          <div className="station-panel">
             <p>No panels visible.</p>
-            <Button
-              variant="secondary"
-              size="sm"
+            <button
+              className="station-text-action"
               onClick={() => saveLayout(defaultOverviewLayout())}
             >
               Restore panels
-            </Button>
+            </button>
           </div>
         )}
         {visibleWidgets.map((id) => {
@@ -458,115 +363,45 @@ export function OwnerOverview({
                 tanks={tanks}
                 shifts={shifts}
                 nozzles={data.nozzles}
+                runway={runway}
                 onOpenShift={(shiftId) => onOpen("shift_detail", shiftId)}
                 onStock={onStock}
               />
             );
-          if (id === "deliveries")
-            return (
-              <section
-                className="overview-card overview-pipeline"
-                key={id}
-                tabIndex={-1}
-                ref={deliveryPanel}
-                aria-labelledby="overview-deliveries-title"
-              >
-                <div className="overview-section-title">
-                  <div className="overview-panel-heading">
-                    <span className="overview-panel-icon">
-                      <Truck size={19} aria-hidden="true" />
-                    </span>
-                    <h2 id="overview-deliveries-title">Delivery pipeline</h2>
-                  </div>
-                  <span className="subtle-pill">{active.length} active</span>
-                </div>
-                {deliveries.length > 0 && (
-                  <div
-                    className="overview-stage-distribution"
-                    aria-hidden="true"
-                  >
-                    {model.stages
-                      .filter((item) => item.count > 0)
-                      .map((item) => (
-                        <span
-                          key={item.status}
-                          data-stage={item.status}
-                          style={{ flexGrow: item.count }}
-                        />
-                      ))}
-                  </div>
-                )}
-                <div
-                  className="overview-pipeline-stages"
-                  role="group"
-                  aria-label="Filter deliveries by stage"
-                >
-                  {model.stages.map((s) => (
-                    <button
-                      key={s.status}
-                      type="button"
-                      data-stage={s.status}
-                      aria-pressed={stage === s.status}
-                      onClick={() =>
-                        setStage(stage === s.status ? null : s.status)
-                      }
-                    >
-                      <span className="overview-stage-line" />
-                      <small>{s.label}</small>
-                      <strong>{s.count}</strong>
-                    </button>
-                  ))}
-                </div>
-                <ReceivingFocus
-                  deliveries={listed}
-                  station={station}
-                  onOpen={onOpen}
-                />
-              </section>
-            );
           return (
             <section
-              className="overview-card overview-activity"
+              className="station-panel station-delivery"
               key={id}
-              aria-labelledby="overview-activity-title"
+              tabIndex={-1}
+              ref={deliveryPanel}
+              aria-labelledby="overview-deliveries-title"
             >
-              <div className="overview-section-title">
-                <h2 id="overview-activity-title">Recent activity</h2>
-                <span className="overview-panel-icon">
-                  <Activity size={18} aria-hidden="true" />
-                </span>
+              <div className="station-panel-heading">
+                <h2 id="overview-deliveries-title">Delivery pipeline</h2>
+                <span>{active.length} active</span>
               </div>
-              <ol>
-                {data.events.slice(0, 5).map((e) => {
-                  const record = source(e.subject_id);
-                  const view = record.view;
-                  return (
-                    <li key={e.id}>
-                      <span className="overview-event-dot" aria-hidden="true" />
-                      <div>
-                        <strong>
-                          {eventNames[e.action] || "Station record updated"}
-                        </strong>
-                        {record.title &&
-                          (view ? (
-                            <button
-                              className="overview-activity-record"
-                              onClick={() => onOpen(view, e.subject_id)}
-                            >
-                              {record.title} <ArrowUpRight size={13} />
-                            </button>
-                          ) : (
-                            <span>{record.title}</span>
-                          ))}
-                        <time>{date(e.created_at)}</time>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-              {!data.events.length && (
-                <p className="overview-empty">No saved activity yet.</p>
-              )}
+              <div
+                className="station-segments station-delivery-stages"
+                role="group"
+                aria-label="Filter deliveries by stage"
+              >
+                {model.stages.map((item) => (
+                  <button
+                    key={item.status}
+                    aria-pressed={stage === item.status}
+                    onClick={() =>
+                      setStage(stage === item.status ? null : item.status)
+                    }
+                  >
+                    {item.label} <strong>{item.count}</strong>
+                  </button>
+                ))}
+              </div>
+              <ReceivingFocus
+                deliveries={listed}
+                station={station}
+                onOpen={onOpen}
+              />
             </section>
           );
         })}

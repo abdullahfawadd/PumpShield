@@ -2,6 +2,11 @@
 import { RecordPreviewLink } from "./record-preview";
 import { useRouter } from "next/navigation";
 import {
+  DropdownMenu,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "@astryxdesign/core/DropdownMenu";
+import {
   useCallback,
   useEffect,
   useRef,
@@ -15,6 +20,7 @@ import {
   Bell,
   CircleHelp,
   ClipboardCheck,
+  ChevronDown,
   Download,
   Droplets,
   Eye,
@@ -22,8 +28,6 @@ import {
   Fuel,
   LogOut,
   Menu,
-  Moon,
-  Sun,
   Plus,
   Settings2,
   ShieldCheck,
@@ -37,7 +41,7 @@ import {
 } from "@/components/icons";
 import { toast } from "sonner";
 import { browserDb } from "@/lib/supabase/client";
-import { date, money, number } from "@/lib/utils";
+import { compactRupees, date, money, number } from "@/lib/utils";
 import type { Dashboard } from "@/lib/types";
 import { StationLocation } from "./station-location";
 import { StationNavIcon } from "./station-nav-icon";
@@ -46,6 +50,8 @@ import { DocumentCentre } from "./document-centre";
 import { DeliveryBoard } from "./delivery-board";
 import { OgraPredictor } from "./ogra-predictor";
 import { OwnerOverview } from "./owner-overview";
+import { AppearanceOptions } from "./appearance-options";
+import { WorkspaceAuditLog } from "./workspace-audit-log";
 import {
   getLatestTankReconciliation,
   overviewSnapshotTime,
@@ -76,10 +82,7 @@ import { Button } from "./ui/button";
 import { Dialog } from "./ui/dialog";
 import { ActionForm, Field } from "./forms";
 import { WorkflowDialog, type Modal } from "./workflows";
-import {
-  setWorkspaceAppearance,
-  useWorkspaceAppearance,
-} from "@/lib/workspace-appearance";
+import { useWorkspaceAppearance } from "@/lib/workspace-appearance";
 
 type Tab =
   | "overview"
@@ -129,11 +132,11 @@ export function Status({ value }: { value: string }) {
     <span className={`status status-${value}`}>
       <span />
       {value === "submitted"
-        ? "Awaiting approval"
+        ? "Awaiting review"
         : value === "review"
-          ? "Needs review"
+          ? "Awaiting review"
           : value === "dispatched"
-            ? "In progress"
+            ? "In transit"
             : value.replace("_", " ")}
     </span>
   );
@@ -267,6 +270,7 @@ export function Workspace({
   const [syncError, setSyncError] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [help, setHelp] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [alerts, setAlerts] = useState(false);
   const refreshController = useRef<AbortController | null>(null);
   const refresh = useCallback(async () => {
@@ -312,6 +316,10 @@ export function Workspace({
   const deliveries = data.deliveries.filter((d) => d.station_id === stationId);
   const shifts = data.shifts.filter((s) => s.station_id === stationId);
   const accounts = data.accounts.filter((a) => a.station_id === stationId);
+  const outstandingCredit = accounts.reduce(
+    (sum, account) => sum + account.balance,
+    0,
+  );
   const parchis = data.parchis.filter((p) => p.station_id === stationId);
   const currentShift = shifts.find((s) => s.status === "open");
   const clock = useClock();
@@ -488,7 +496,7 @@ export function Workspace({
         >
           <CircleHelp size={18} /> <span className="nav-label">Help</span>
         </button>
-        {owner && (
+        {owner ? (
           <button
             className={`nav-item ${tab === "settings" ? "active" : ""}`}
             title="Settings"
@@ -500,6 +508,19 @@ export function Workspace({
             }}
           >
             <Settings2 size={18} /> <span className="nav-label">Settings</span>
+          </button>
+        ) : (
+          <button
+            className="nav-item"
+            title="Appearance"
+            aria-label="Appearance"
+            onClick={() => {
+              setMobile(false);
+              setAppearanceOpen(true);
+            }}
+          >
+            <Settings2 size={18} />{" "}
+            <span className="nav-label">Appearance</span>
           </button>
         )}
         <div className="profile">
@@ -580,17 +601,35 @@ export function Workspace({
             <div className="station-select">
               <Building2 size={17} aria-hidden="true" />
               {data.stations.length > 1 ? (
-                <select
-                  aria-label="Active station"
-                  value={stationId}
-                  onChange={(e) => setStationId(e.target.value)}
+                <DropdownMenu
+                  menuWidth={230}
+                  renderTrigger={(props) => (
+                    <button
+                      {...props}
+                      className="active-station-trigger"
+                      aria-label={`Active station, ${station?.name ?? "Choose station"}`}
+                    >
+                      <span title={station?.name}>
+                        {station?.name ?? "Station"}
+                      </span>
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </button>
+                  )}
                 >
-                  {data.stations.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
+                  <DropdownMenuRadioGroup
+                    label="Choose active station"
+                    value={stationId}
+                    onChange={setStationId}
+                  >
+                    {data.stations.map((item) => (
+                      <DropdownMenuRadioItem
+                        key={item.id}
+                        value={item.id}
+                        label={item.name}
+                      />
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenu>
               ) : (
                 <span className="station-name" title={station?.name}>
                   {station?.name ?? "Station"}
@@ -604,46 +643,20 @@ export function Workspace({
               refreshing={syncing}
               refreshFailed={syncError}
             />
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="workspace-appearance-button"
-              aria-label={
-                appearance === "light"
-                  ? "Use dark appearance"
-                  : "Use light appearance"
-              }
-              title={
-                appearance === "light"
-                  ? "Use dark appearance"
-                  : "Use light appearance"
-              }
-              onClick={() =>
-                setWorkspaceAppearance(
-                  appearance === "light" ? "dark" : "light",
-                )
-              }
-            >
-              {appearance === "light" ? <Moon size={19} /> : <Sun size={19} />}
-            </Button>
             {owner && (
               <Button
                 type="button"
-                size="icon"
+                size="sm"
                 variant="ghost"
                 className="workspace-privacy-button"
                 role="switch"
-                aria-label="Hide financial amounts"
+                aria-label="Hide amounts"
                 aria-checked={privateMode}
-                title={
-                  privateMode
-                    ? "Show financial amounts"
-                    : "Hide financial amounts"
-                }
+                title={privateMode ? "Show amounts" : "Hide amounts"}
                 onClick={() => setPrivateMode(!privateMode)}
               >
                 {privateMode ? <EyeOff size={19} /> : <Eye size={19} />}
+                <span>{privateMode ? "Show amounts" : "Hide amounts"}</span>
               </Button>
             )}
             {owner && pending > 0 && (
@@ -908,12 +921,15 @@ export function Workspace({
                   <Stat
                     label="Outstanding credit"
                     value={
-                      privateMode
-                        ? "••••••"
-                        : number(accounts.reduce((s, a) => s + a.balance, 0))
+                      privateMode ? "••••••" : compactRupees(outstandingCredit)
                     }
-                    unit="PKR"
-                    detail="Across this station’s corporate accounts"
+                    detail={
+                      !privateMode &&
+                      compactRupees(outstandingCredit) !==
+                        money(outstandingCredit)
+                        ? `${money(outstandingCredit)} across this station`
+                        : "Across this station’s corporate accounts"
+                    }
                     icon={WalletCards}
                   />
                   <Stat
@@ -1118,6 +1134,7 @@ export function Workspace({
                         id={`tank-${t.id}`}
                         tabIndex={-1}
                         className="panel stock-card"
+                        data-grade={t.grade}
                       >
                         <div className="panel-heading">
                           <div>
@@ -1166,7 +1183,7 @@ export function Workspace({
                               <strong>{reconciliation.shift.name}</strong>
                               <small>
                                 {number(reconciliation.reading.sold, 1)} L
-                                dispensed ·{" "}
+                                dispensed,{" "}
                                 {number(reconciliation.reading.actual, 1)} L
                                 measured
                               </small>
@@ -1178,7 +1195,7 @@ export function Workspace({
                                 open("shift_detail", reconciliation.shift.id)
                               }
                             >
-                              View reconciliation <ArrowUpRight size={15} />
+                              View reconciliation <ArrowRight size={15} />
                             </Button>
                           </div>
                         )}
@@ -1294,6 +1311,14 @@ export function Workspace({
           )}
           {owner && tab === "settings" && (
             <>
+              <section
+                className="panel workspace-appearance-settings"
+                aria-labelledby="workspace-appearance-heading"
+              >
+                <h2 id="workspace-appearance-heading">Appearance</h2>
+                <AppearanceOptions />
+              </section>
+              <WorkspaceAuditLog events={data.events} />
               <div className="settings-grid">
                 <section className="panel">
                   <div className="panel-heading">
@@ -1589,6 +1614,13 @@ export function Workspace({
           }}
         />
       )}
+      <Dialog
+        open={appearanceOpen}
+        onOpenChange={setAppearanceOpen}
+        title="Appearance"
+      >
+        <AppearanceOptions />
+      </Dialog>
       <Dialog
         open={help}
         onOpenChange={setHelp}
