@@ -1,9 +1,8 @@
 /* Paper and graphite share semantic colors across workspace routes and portals. */
 :is(.app-shell, :root:has(.app-shell[data-workspace-theme]) .dialog-content) {
-  --paper: #f3f1ec;
+  --paper: #eef3ef;
   --stone: #dad6cd;
   --graphite: #1f1e1c;
-  --indigo: #3a4fd1;
   --sky: #4c93c9;
   --coral: #e2664b;
   --amber: #e0a23a;
@@ -14,13 +13,13 @@
   --surface-raised: #fff;
   --text: var(--graphite);
   --text-secondary: #56524b;
-  --primary: var(--indigo);
+  --primary: #185b48;
   --on-primary: #fff;
   --secondary: #f0eeea;
   --on-secondary: #3c3933;
-  --border: #e2ded6;
+  --border: #d8e2db;
   --control-border: #807c74;
-  --focus: #3245ac;
+  --focus: #146c55;
   --success: #445941;
   --success-surface: #e8f1e5;
   --warning: #6f4a03;
@@ -34,10 +33,9 @@
   --raised-neutral: #f8f7f4;
   --console-line: var(--border);
   --console-ink: var(--text);
-  --tank-petrol: #4c93c9;
-  --tank-diesel: #e0a23a;
-  --tank-octane: var(--coral);
-  --panel-shadow: 0 12px 34px #32282409;
+  --tank-petrol: #328875;
+  --tank-diesel: #a46b20;
+  --tank-octane: #7969a4;
   color: var(--text);
 }
 
@@ -46,18 +44,18 @@
   :root:has(.app-shell[data-workspace-theme="dark"]) .dialog-content
 ) {
   color-scheme: dark;
-  --background: #171715;
-  --surface: #232220;
-  --surface-raised: #2c2a28;
+  --background: #111b19;
+  --surface: #1b2925;
+  --surface-raised: #253731;
   --text: #f8f7f4;
-  --text-secondary: #c1bdb5;
-  --primary: #a5bbff;
-  --on-primary: #141e59;
-  --secondary: #302e2a;
+  --text-secondary: #bacbc3;
+  --primary: #91dbc0;
+  --on-primary: #0b2e23;
+  --secondary: #293b34;
   --on-secondary: #e7e3dc;
-  --border: #403d38;
-  --control-border: #85817a;
-  --focus: #a5bbff;
+  --border: #3a5147;
+  --control-border: #8ba99a;
+  --focus: #91dbc0;
   --success: #cadfc6;
   --success-surface: #293a29;
   --warning: #fcd090;
@@ -68,10 +66,10 @@
   --info-surface: #203849;
   --nav-active: #293d34;
   --nav-accent: #c3e1ce;
-  --raised-neutral: #2a2825;
-  --tank-petrol: #6ba8d9;
-  --tank-octane: #ffa28c;
-  --panel-shadow: 0 12px 32px #0002;
+  --raised-neutral: #22332c;
+  --tank-petrol: #79d2b8;
+  --tank-diesel: #e2ac63;
+  --tank-octane: #b2a2dc;
 }
 
 :is(
@@ -288,10 +286,10 @@
   grid-column: span 6;
 }
 .app-shell .overview-widget-grid > .overview-performance {
-  grid-column: span 7;
+  grid-column: span 5;
 }
 .app-shell .overview-widget-grid > .overview-stock {
-  grid-column: span 5;
+  grid-column: span 7;
 }
 .app-shell .overview-widget-grid > :only-child {
   grid-column: 1 / -1;
@@ -347,7 +345,7 @@
 .overview-sales-summary dd {
   margin: 3px 0 0;
   color: var(--text);
-  font-size: clamp(19px, 2.55vw, 37px);
+  font-size: clamp(19px, 2.3vw, 33px);
   font-weight: 630;
   letter-spacing: -0.06em;
   line-height: 1.07;
@@ -421,6 +419,34 @@
   background: var(--plot-mark);
   border-radius: 8px 8px 0 0;
 }
+.overview-sales-hero .overview-plot .overview-bar-track > [data-split="true"] {
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+}
+.overview-bar-track [data-grade],
+.overview-day-mix [data-grade]::before {
+  background: var(--grade-mark, var(--plot-mark));
+}
+.overview-performance [data-grade="MS"] {
+  --grade-mark: var(--tank-petrol);
+}
+.overview-performance [data-grade="HSD"] {
+  --grade-mark: var(--tank-diesel);
+}
+.overview-performance [data-grade="HOBC"] {
+  --grade-mark: var(--tank-octane);
+}
+.overview-performance [data-grade="unclassified"] {
+  --grade-mark: var(--text-secondary);
+}
+.overview-bar-track [data-grade="unclassified"] {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--grade-mark) 0 1px,
+    transparent 1px 3px
+  );
+}
 .overview-sales-hero
   .overview-plot
   .overview-chart-day[aria-pressed="true"]
@@ -456,8 +482,42 @@
   color: var(--text-secondary);
 }
 .overview-plot-legend {
-  justify-content: flex-end;
+  justify-content: space-between;
   flex-wrap: wrap;
+  align-items: center;
+}
+.overview-breakdown-toggle {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--surface);
+}
+.overview-breakdown-toggle[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 620;
+}
+.overview-chart-selection .overview-day-mix {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.overview-day-mix li::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  margin-inline-end: 5px;
 }
 .overview-plot-legend > span {
   display: inline-flex;
@@ -471,12 +531,27 @@
   border-radius: 1px;
   background: var(--plot-mark);
 }
-.overview-plot-legend > span + span::before {
+.overview-plot-legend > span[data-unrecorded]::before {
   background: repeating-linear-gradient(
     135deg,
     var(--plot-missing) 0 1px,
     transparent 1px 4px
   );
+}
+.overview-fuel-legend {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+.overview-fuel-legend span::before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  margin-inline-end: 4px;
+  background: var(--grade-mark);
+  content: "";
 }
 .overview-sales-hero .overview-chart-empty {
   color: var(--text-secondary);
@@ -502,18 +577,43 @@
   padding: 9px 0;
   background: transparent;
 }
-.overview-studio .overview-stock-total b {
-  color: var(--success);
-  background: var(--success-surface);
-  border-radius: 3px;
+.overview-studio .overview-stock-total .overview-stock-headroom {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 2px;
+  text-align: right;
+  justify-self: end;
+}
+.overview-stock-headroom strong {
+  font-size: clamp(17px, 1.42vw, 22px);
+  color: var(--primary);
+}
+.overview-tank-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin-block: 1px 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
 }
 .app-shell .overview-stock .tank-vessel-picker {
+  --tank-board: #142f2a;
+  --tank-board-ink: #e8f4ee;
+  --tank-board-muted: #aac8bc;
+  --tank-board-line: #547a6c;
   gap: 0;
   grid-template-columns: repeat(var(--visible-tanks, 3), minmax(0, 1fr));
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--raised-neutral);
+  border: 1px solid var(--tank-board-line);
+  border-radius: 7px;
+  background-color: var(--tank-board);
+  background-image:
+    linear-gradient(#77a89612 1px, transparent 1px),
+    linear-gradient(90deg, #77a89612 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 .app-shell .overview-stock .tank-vessel-picker[data-count="1"] {
   --visible-tanks: 1;
@@ -551,20 +651,19 @@
 }
 .app-shell .overview-stock .tank-vessel-option {
   --tank-color: var(--tank-petrol);
-  --tank-tint: color-mix(in srgb, var(--tank-color) 18%, var(--surface));
-  color: var(--text);
+  --tank-fill-ink: color-mix(in srgb, var(--tank-color), #ccf6e7 28%);
+  color: var(--tank-board-ink);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "identity" "visual" "reading";
   background: transparent;
   border: 0;
-  border-inline-end: 1px solid var(--border);
+  border-inline-end: 1px solid var(--tank-board-line);
   border-radius: 0;
   min-height: 0;
   min-width: 0;
-  padding: 9px;
+  padding: 10px clamp(7px, 1.2vw, 14px);
   text-align: start;
-  border-color: var(--border);
 }
 .app-shell .overview-stock .tank-vessel-option.grade-hsd {
   --tank-color: var(--tank-diesel);
@@ -573,11 +672,12 @@
   --tank-color: var(--tank-octane);
 }
 .app-shell .overview-stock .tank-vessel-option[aria-pressed="true"] {
-  background: var(--tank-tint);
-  box-shadow: inset 0 3px var(--tank-color);
+  background: color-mix(in srgb, var(--tank-fill-ink) 13%, transparent);
+  box-shadow: inset 0 -3px var(--tank-fill-ink);
 }
 .app-shell .overview-stock .tank-vessel-option:focus-visible {
   outline-offset: -3px;
+  outline-color: var(--tank-board-ink);
 }
 .overview-stock .overview-tank-identity {
   min-height: 42px;
@@ -588,6 +688,12 @@
   grid-area: reading;
   text-align: start;
 }
+.app-shell .overview-stock .tank-vessel-picker .overview-tank-reading > strong {
+  color: var(--tank-board-ink);
+  font-size: clamp(13px, 1.5vw, 21px);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
 .overview-stock .overview-tank-reading strong {
   font-variant-numeric: tabular-nums;
 }
@@ -595,9 +701,9 @@
   position: relative;
   display: block;
   grid-area: visual;
-  width: min(100%, 150px);
-  height: clamp(82px, 6.8vw, 101px);
-  margin: 2px auto 5px;
+  width: min(100%, 180px);
+  height: clamp(103px, 11.5vw, 169px);
+  margin: 5px auto 7px;
 }
 .overview-stock .tank-vessel-cap {
   position: absolute;
@@ -605,31 +711,50 @@
   left: 31%;
   width: 24%;
   height: 11px;
-  background: var(--surface);
-  border: 1px solid var(--control-border);
+  background: var(--tank-board);
+  border: 1px solid var(--tank-board-muted);
   border-radius: 3px 3px 0 0;
 }
 .app-shell
   .overview-stock
   .tank-vessel-option
   :is(small, .tank-vessel-percentage) {
-  color: var(--text-secondary);
+  color: var(--tank-board-muted);
+}
+.app-shell .overview-stock .tank-vessel-percentage {
+  background: transparent;
+  padding-inline: 0;
 }
 .app-shell .tank-vessel-shell {
-  inset: 12px 12px 6px 1px;
-  border-radius: 46% / 22%;
-  border-color: var(--control-border);
+  inset: 12px 14px 6px 1px;
+  border-radius: 47% / 18%;
+  border-color: var(--tank-board-muted);
   background:
     repeating-linear-gradient(
       to top,
       transparent 0 calc(25% - 1px),
-      var(--border) calc(25% - 1px) 25%
+      var(--tank-board-line) calc(25% - 1px) 25%
     ),
-    var(--surface);
+    #1c3e35;
 }
 .app-shell .tank-vessel-liquid {
-  background: var(--tank-color);
-  border-block-start: 1px solid var(--text);
+  background: linear-gradient(
+    90deg,
+    var(--tank-color),
+    var(--tank-fill-ink) 40%,
+    var(--tank-color)
+  );
+  border-block-start: 1px solid var(--tank-board-ink);
+}
+.app-shell .tank-vessel-picker[data-free="true"] .tank-vessel-liquid {
+  inset-block: 0 auto;
+  border-block-width: 0 1px;
+  border-block-end-color: var(--tank-fill-ink);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--tank-fill-ink) 0 1px,
+    transparent 1px 6px
+  );
 }
 .app-shell .tank-vessel-liquid::before {
   background: none;
@@ -640,7 +765,7 @@
 }
 .app-shell .tank-vessel-graphic::before,
 .app-shell .tank-vessel-graphic::after {
-  background: var(--control-border);
+  background: var(--tank-board-line);
 }
 .app-shell .tank-vessel-scale {
   inset: 12px 0 6px auto;

@@ -20,7 +20,6 @@ import {
   Eye,
   EyeOff,
   Fuel,
-  LayoutDashboard,
   LogOut,
   Menu,
   Moon,
@@ -35,14 +34,13 @@ import {
   Activity,
   Clock3,
   Building2,
-  Columns3,
-  Files,
 } from "@/components/icons";
 import { toast } from "sonner";
 import { browserDb } from "@/lib/supabase/client";
 import { date, money, number } from "@/lib/utils";
 import type { Dashboard } from "@/lib/types";
 import { StationLocation } from "./station-location";
+import { StationNavIcon } from "./station-nav-icon";
 import { StationOperations } from "./station-operations";
 import { DocumentCentre } from "./document-centre";
 import { DeliveryBoard } from "./delivery-board";
@@ -93,14 +91,14 @@ type Tab =
   | "operations"
   | "documents";
 const navigation = [
-  { id: "overview" as Tab, label: "Overview", icon: LayoutDashboard },
-  { id: "deliveries" as Tab, label: "Deliveries", icon: Truck },
-  { id: "shifts" as Tab, label: "Shift reconciliation", icon: ClipboardCheck },
-  { id: "credit" as Tab, label: "Digital parchi", icon: WalletCards },
-  { id: "operations" as Tab, label: "Station operations", icon: Columns3 },
-  { id: "documents" as Tab, label: "Documents", icon: Files },
-  { id: "stock" as Tab, label: "Stock & prices", icon: Droplets },
-];
+  { id: "overview", label: "Overview" },
+  { id: "deliveries", label: "Deliveries" },
+  { id: "shifts", label: "Shift reconciliation" },
+  { id: "credit", label: "Digital parchi" },
+  { id: "operations", label: "Station operations" },
+  { id: "documents", label: "Documents" },
+  { id: "stock", label: "Stock & prices" },
+] as const;
 const title: Record<Tab, string> = {
   overview: "Station overview",
   deliveries: "Deliveries",
@@ -471,7 +469,7 @@ export function Workspace({
                 setMobile(false);
               }}
             >
-              <n.icon size={19} />
+              <StationNavIcon name={n.id} />
               <span className="nav-label">
                 {!owner && n.id === "overview" ? "Home" : n.label}
               </span>
@@ -1541,7 +1539,7 @@ export function Workspace({
                   window.scrollTo({ top: 0, behavior: "instant" });
                 }}
               >
-                <n.icon size={20} />
+                <StationNavIcon name={n.id} />
                 <span>
                   {n.id === "overview"
                     ? "Home"

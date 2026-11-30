@@ -1,8 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { DesignCanvas } from "./design-canvas";
-import { ArrowUpRight, ArrowRight, Eye, EyeOff, Loader2 } from "@/components/icons";
+import { useState } from "react";
+import Image from "next/image";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Loader2,
+} from "@/components/icons";
 import { browserDb } from "@/lib/supabase/client";
 import { Brand } from "./brand";
 import { Button } from "./ui/button";
@@ -11,26 +17,17 @@ import { useHydrated } from "@/lib/use-hydrated";
 export function Login() {
   const router = useRouter();
   const ready = useHydrated();
-  const root = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    const update = () => {
-      if (!viewport || !root.current) return;
-      root.current.style.setProperty("--auth-height", `${viewport.height}px`);
-      root.current.toggleAttribute(
-        "data-keyboard",
-        viewport.height < window.innerHeight * 0.74,
-      );
-    };
-    update();
-    viewport?.addEventListener("resize", update);
-    return () => viewport?.removeEventListener("resize", update);
-  }, []);
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  function changeMode(next: typeof mode) {
+    setMode(next);
+    setVisible(false);
+    setMessage("");
+    setError("");
+  }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
@@ -76,146 +73,125 @@ export function Login() {
     }
   }
   return (
-    <main ref={root} id="main" className="login-page">
-      <div className="login-frame">
-        <section className="login-left">
-          <header>
-            <Brand compact />
-          </header>
-          <div className="login-content">
-            <h1>
-              Every detail.
-              <br />
-              Every litre.
-              <br />
-              <span>Under control.</span>
-            </h1>
-            <p className="login-description">
-              A clearer picture of your forecourt.{" "}
-              <br />
-              One workspace for everything that matters.
-            </p>
-            <h2 className="login-mode-label">
-              {mode === "signup"
-                ? "Create your account"
-                : mode === "reset"
-                  ? "Reset your password"
-                  : "Sign in to your workspace"}
-            </h2>
-            <form method="post" onSubmit={submit} className="login-form">
+    <main id="main" className="station-auth">
+      <section
+        className="station-auth-panel"
+        aria-labelledby="station-auth-title"
+      >
+        <header>
+          <Brand />
+        </header>
+        <div className="station-auth-content">
+          <h1 id="station-auth-title">
+            {mode === "signup"
+              ? "Create your account"
+              : mode === "reset"
+                ? "Reset your password"
+                : "Sign in"}
+          </h1>
+          <p className="station-auth-intro">
+            {mode === "login"
+              ? "Open your station workspace."
+              : mode === "signup"
+                ? "Use the email address you’ll sign in with."
+                : "Enter your account email to receive a reset link."}
+          </p>
+          <form method="post" onSubmit={submit} className="station-auth-form">
+            <label>
+              <span>Email address</span>
+              <input
+                autoComplete="email"
+                name="email"
+                type="email"
+                required
+                maxLength={254}
+              />
+            </label>
+            {mode !== "reset" && (
               <label>
-                <span className="sr-only">Email address</span>
-                <input
-                  autoComplete="email"
-                  name="email"
-                  type="email"
-                  placeholder="Email address"
-                  required
-                  maxLength={254}
-                />
+                <span>Password</span>
+                <span className="password-input">
+                  <input
+                    name="password"
+                    aria-label="Password"
+                    type={visible ? "text" : "password"}
+                    autoComplete={
+                      mode === "signup" ? "new-password" : "current-password"
+                    }
+                    minLength={mode === "signup" ? PASSWORD_MIN_LENGTH : 1}
+                    maxLength={mode === "signup" ? 256 : undefined}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setVisible(!visible)}
+                    aria-label={visible ? "Hide password" : "Show password"}
+                  >
+                    {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </span>
               </label>
-              {mode !== "reset" && (
-                <label>
-                  <span className="sr-only">Password</span>
-                  <span className="password-input">
-                    <input
-                      name="password"
-                      aria-label="Password"
-                      type={visible ? "text" : "password"}
-                      autoComplete={
-                        mode === "signup" ? "new-password" : "current-password"
-                      }
-                      placeholder="Password"
-                      minLength={mode === "signup" ? PASSWORD_MIN_LENGTH : 1}
-                      maxLength={mode === "signup" ? 256 : undefined}
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setVisible(!visible)}
-                      aria-label={visible ? "Hide password" : "Show password"}
-                    >
-                      {visible ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </span>
-                </label>
+            )}
+            {mode === "signup" && (
+              <p className="station-auth-note">
+                Use {PASSWORD_MIN_LENGTH} or more characters.
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="form-error">
+                {error}
+              </p>
+            )}
+            {message && (
+              <p role="status" className="form-success">
+                {message}
+              </p>
+            )}
+            <Button disabled={busy || !ready} className="station-auth-submit">
+              {busy ? (
+                <Loader2 className="spin" size={18} />
+              ) : mode === "login" ? (
+                "Sign in"
+              ) : mode === "signup" ? (
+                "Create account"
+              ) : (
+                "Send reset link"
               )}
-              {mode === "signup" && (
-                <p className="muted">
-                  Use 15 or more characters. Confirm your email to finish setup.
-                </p>
-              )}
-              {error && (
-                <p role="alert" className="form-error">
-                  {error}
-                </p>
-              )}
-              {message && (
-                <p role="status" className="form-success">
-                  {message}
-                </p>
-              )}
-              <Button disabled={busy || !ready} className="login-submit">
-                {busy ? (
-                  <Loader2 className="spin" size={18} />
-                ) : mode === "login" ? (
-                  "Sign in"
-                ) : mode === "signup" ? (
-                  "Create account"
-                ) : (
-                  "Send reset link"
-                )}
-                <ArrowRight size={18} />
-              </Button>
-            </form>
-            <div className="login-switch">
-              {mode === "login" && (
-                <button
-                  onClick={() => {
-                    setMode("reset");
-                    setMessage("");
-                    setError("");
-                  }}
-                >
-                  Forgot password?
+              <ArrowRight size={18} />
+            </Button>
+          </form>
+          <div className="station-auth-switch">
+            {mode === "login" && (
+              <button type="button" onClick={() => changeMode("reset")}>
+                Forgot password?
+              </button>
+            )}
+            <span>
+              {mode === "login" ? (
+                <>
+                  New to PumpShield?{" "}
+                  <button type="button" onClick={() => changeMode("signup")}>
+                    Create an account <ArrowUpRight size={13} />
+                  </button>
+                </>
+              ) : (
+                <button type="button" onClick={() => changeMode("login")}>
+                  Back to sign in <ArrowRight size={13} />
                 </button>
               )}
-              <span>
-                {mode === "login" ? (
-                  <>
-                    New to PumpShield?{" "}
-                    <button
-                      onClick={() => {
-                        setMode("signup");
-                        setError("");
-                        setMessage("");
-                      }}
-                    >
-                      Create an account <ArrowUpRight size={13} />
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    onClick={() => {
-                      setMode("login");
-                      setError("");
-                      setMessage("");
-                    }}
-                  >
-                    Back to sign in <ArrowRight size={13} />
-                  </button>
-                )}
-              </span>
-            </div>
+            </span>
           </div>
-        </section>
-        <aside
-          className="login-art"
-          aria-label="PumpShield product illustration"
-        >
-          <DesignCanvas />
-        </aside>
-      </div>
+        </div>
+      </section>
+      <aside className="station-auth-forecourt" aria-hidden="true">
+        <Image
+          src="/brand/forecourt-blue-hour.webp"
+          alt=""
+          fill
+          unoptimized
+          fetchPriority="high"
+        />
+      </aside>
     </main>
   );
 }

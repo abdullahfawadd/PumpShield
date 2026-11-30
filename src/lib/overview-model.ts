@@ -17,6 +17,24 @@ export type OverviewDay = {
   shiftIds: string[];
 };
 
+/** Use the posted total as the scale. Older shifts can lack tank-level splits. */
+export function splitRecordedLitres(
+  total: number,
+  grades: ReadonlyArray<{ grade: FuelGrade; liters: number }>,
+) {
+  const recorded = grades.reduce((sum, item) => sum + item.liters, 0);
+  if (
+    grades.some((item) => !Number.isFinite(item.liters) || item.liters < 0) ||
+    recorded > total + 0.000_001
+  ) {
+    return { grades: [], unclassified: Math.max(0, total) };
+  }
+  return {
+    grades: grades.filter((item) => item.liters > 0),
+    unclassified: Math.max(0, total - recorded),
+  };
+}
+
 const pakistanDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Karachi",
   year: "numeric",
@@ -176,8 +194,8 @@ export function buildOverviewModel({
 }
 
 export const OVERVIEW_WIDGETS = [
-  "performance",
   "stock",
+  "performance",
   "deliveries",
   "activity",
 ] as const;
