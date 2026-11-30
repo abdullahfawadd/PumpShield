@@ -32,6 +32,7 @@ export function OverviewStock({
   onStock: (tankId?: string) => void;
 }) {
   const [selected, setSelected] = useState<string>();
+  const [showFree, setShowFree] = useState(false);
   const detailId = useId();
   const tank = tanks.find((item) => item.id === selected) ?? tanks[0];
   const latest = tank && getLatestTankReconciliation(shifts, tank.id);
@@ -47,6 +48,10 @@ export function OverviewStock({
   const capacity = tanks.reduce((sum, item) => sum + item.capacity, 0);
   const stock = tanks.reduce((sum, item) => sum + item.stock, 0);
   const occupied = fillPercentage(stock, capacity);
+  const free = tanks.reduce(
+    (sum, item) => sum + Math.max(0, item.capacity - item.stock),
+    0,
+  );
 
   return (
     <section
@@ -69,17 +74,46 @@ export function OverviewStock({
               </strong>
               <span>of {litres(capacity)} capacity</span>
             </div>
-            {occupied != null && <b>{number(occupied, 1)}% full</b>}
+            {occupied != null && (
+              <div className="overview-stock-headroom">
+                <span>Free capacity</span>
+                <strong>{litres(free)}</strong>
+              </div>
+            )}
+          </div>
+          <div className="overview-tank-toolbar">
+            <div
+              className="overview-segments"
+              role="group"
+              aria-label="Tank measurement"
+            >
+              <button
+                aria-pressed={!showFree}
+                onClick={() => setShowFree(false)}
+              >
+                In stock
+              </button>
+              <button aria-pressed={showFree} onClick={() => setShowFree(true)}>
+                Free capacity
+              </button>
+            </div>
+            {occupied != null && (
+              <span>{number(occupied, 1)}% full overall</span>
+            )}
           </div>
           <div
             className="overview-tank-picker tank-vessel-picker"
             data-count={Math.min(3, tanks.length)}
+            data-free={showFree}
             role="group"
             aria-label="Inspect a tank"
           >
             {tanks.map((item) => {
               const grade = fuelGradeName(item.grade);
               const fill = fillPercentage(item.stock, item.capacity);
+              const room =
+                fill == null ? null : Math.max(0, item.capacity - item.stock);
+              const amount = showFree ? room : item.stock;
               return (
                 <button
                   key={item.id}
@@ -97,16 +131,13 @@ export function OverviewStock({
                   </span>
                   <span className="tank-vessel-graphic" aria-hidden="true">
                     <span className="tank-vessel-cap" />
-                    <span
-                      className="tank-vessel-shell"
-                      data-full={fill != null && fill >= 100}
-                    >
+                    <span className="tank-vessel-shell">
                       {fill != null && (
                         <span
                           className="tank-vessel-liquid"
                           style={
                             {
-                              "--tank-fill": `${Math.min(100, fill)}%`,
+                              "--tank-fill": `${showFree ? Math.max(0, 100 - fill) : Math.min(100, fill)}%`,
                             } as CSSProperties
                           }
                         />
@@ -115,12 +146,14 @@ export function OverviewStock({
                     <span className="tank-vessel-scale" />
                   </span>
                   <span className="overview-tank-reading">
-                    <strong>{litres(item.stock)}</strong>
+                    <strong>{amount == null ? "—" : litres(amount)}</strong>
                     <small>of {litres(item.capacity)}</small>
                     <span className="tank-vessel-percentage">
                       {fill == null
                         ? "Level unavailable"
-                        : `${number(fill, 1)}% full`}
+                        : showFree
+                          ? `${number(Math.max(0, 100 - fill), 1)}% free`
+                          : `${number(fill, 1)}% full`}
                     </span>
                   </span>
                 </button>

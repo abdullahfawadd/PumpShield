@@ -8,6 +8,7 @@ import {
   overviewSnapshotTime,
   parseOverviewLayout,
   setOverviewWidgetVisible,
+  splitRecordedLitres,
 } from "../src/lib/overview-model";
 
 const now = Date.parse("2026-11-09T12:00:00Z");
@@ -60,6 +61,19 @@ const tank = (
 });
 
 describe("station overview observations", () => {
+  it("leaves unmatched litres unclassified and rejects inconsistent grade splits", () => {
+    const petrol = { grade: "MS", liters: 70 } as const;
+    const octane = { grade: "HOBC", liters: 20 } as const;
+    expect(splitRecordedLitres(100, [petrol, octane])).toEqual({
+      grades: [petrol, octane],
+      unclassified: 10,
+    });
+    expect(splitRecordedLitres(50, [petrol, octane])).toEqual({
+      grades: [],
+      unclassified: 50,
+    });
+    expect(splitRecordedLitres(0, [])).toEqual({ grades: [], unclassified: 0 });
+  });
   it("includes a newly closed shift using the database snapshot even when the browser is behind", () => {
     const report = buildOverviewModel({
       now: overviewSnapshotTime("2026-11-09T12:03:00Z", now),
@@ -247,15 +261,15 @@ describe("overview presentation preferences", () => {
 
   it("moves and hides widgets immutably with boundary protection", () => {
     const initial = defaultOverviewLayout();
-    const moved = moveOverviewWidget(initial, "stock", -1);
+    const moved = moveOverviewWidget(initial, "stock", 1);
     expect(moved.order).toEqual([
-      "stock",
       "performance",
+      "stock",
       "deliveries",
       "activity",
     ]);
     expect(initial).toEqual(defaultOverviewLayout());
-    expect(moveOverviewWidget(moved, "stock", -1)).toEqual(moved);
+    expect(moveOverviewWidget(moved, "performance", -1)).toEqual(moved);
     const hidden = setOverviewWidgetVisible(moved, "stock", false);
     expect(hidden.hidden).toEqual(["stock"]);
     expect(setOverviewWidgetVisible(hidden, "stock", true).hidden).toEqual([]);

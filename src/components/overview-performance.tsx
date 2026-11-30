@@ -7,7 +7,11 @@ import {
   isFuelGrade,
   type FuelGrade,
 } from "@/lib/fuel-grades";
-import type { buildOverviewModel, OverviewPeriod } from "@/lib/overview-model";
+import {
+  splitRecordedLitres,
+  type buildOverviewModel,
+  type OverviewPeriod,
+} from "@/lib/overview-model";
 import { ArrowUpRight } from "./icons";
 import { OverviewPaymentMix } from "./overview-payment-mix";
 
@@ -33,6 +37,7 @@ export function ShiftPerformance({
 }) {
   const [metric, setMetric] = useState<"liters" | "revenue">("liters");
   const [grade, setGrade] = useState<FuelGrade | "all">("all");
+  const [breakdown, setBreakdown] = useState(true);
   const [selected, setSelected] = useState("");
   const series = grade === "all" ? model.days : model.gradeDays[grade];
   const selectedDay = series.find((d) => d.date === selected) || series.at(-1);
@@ -53,6 +58,27 @@ export function ShiftPerformance({
   const observedShifts = series.reduce((sum, d) => sum + d.shiftIds.length, 0);
   const hidden = privateMode && metric === "revenue";
   const recorded = new Map(series.map((day) => [day.date, day]));
+  const showBreakdown = breakdown && grade === "all" && metric === "liters";
+  const breakdownByDate = new Map<
+    string,
+    { grade: FuelGrade; liters: number }[]
+  >();
+  if (showBreakdown) {
+    for (const grade of FUEL_GRADES) {
+      for (const day of model.gradeDays[grade]) {
+        const values = breakdownByDate.get(day.date) ?? [];
+        values.push({ grade, liters: day.liters });
+        breakdownByDate.set(day.date, values);
+      }
+    }
+  }
+  const selectedBreakdown =
+    showBreakdown && selectedDay
+      ? splitRecordedLitres(
+          selectedDay.liters,
+          breakdownByDate.get(selectedDay.date) ?? [],
+        )
+      : null;
   const from = Date.parse(model.startDate);
   const dates = Array.from({ length: days }, (_, index) =>
     new Date(from + index * 86_400_000).toISOString().slice(0, 10),
@@ -134,14 +160,13 @@ export function ShiftPerformance({
             </dd>
           </div>
           <div data-current={metric === "revenue"}>
-            <dt>Recorded revenue</dt>
+            <dt>Recorded revenue{!privateMode && <small> · PKR</small>}</dt>
             <dd>
               {privateMode
                 ? "Hidden"
                 : series.length
                   ? number(totals.revenue)
                   : "—"}
-              {!privateMode && <small> PKR</small>}
             </dd>
           </div>
           <div>
@@ -180,6 +205,13 @@ export function ShiftPerformance({
                           aria-hidden="true"
                         />
                       );
+                    const split =
+                      showBreakdown && d.liters > 0
+                        ? splitRecordedLitres(
+                            d.liters,
+                            breakdownByDate.get(day) ?? [],
+                          )
+                        : null;
                     return (
                       <button
                         key={day}
@@ -190,10 +222,25 @@ export function ShiftPerformance({
                       >
                         <span className="overview-bar-track">
                           <span
+                            data-split={Boolean(split)}
                             style={{
                               height: `max(2px, ${(d[metric] / max) * 100}%)`,
                             }}
-                          />
+                          >
+                            {split?.grades.map((item) => (
+                              <span
+                                key={item.grade}
+                                data-grade={item.grade}
+                                style={{ flexGrow: item.liters }}
+                              />
+                            ))}
+                            {split && split.unclassified > 0 && (
+                              <span
+                                data-grade="unclassified"
+                                style={{ flexGrow: split.unclassified }}
+                              />
+                            )}
+                          </span>
                         </span>
                       </button>
                     );
@@ -206,8 +253,42 @@ export function ShiftPerformance({
               </div>
             </div>
             <div className="overview-plot-legend">
-              <span>Recorded sales</span>
-              {dates.length > recorded.size && <span>Unrecorded day</span>}
+              {showBreakdown ? (
+                <button
+                  className="overview-breakdown-toggle"
+                  aria-pressed="true"
+                  onClick={() => setBreakdown(false)}
+                >
+                  Stacked by fuel
+                </button>
+              ) : (
+                <>
+                  <span>Recorded sales</span>
+                  {grade === "all" && metric === "liters" && (
+                    <button
+                      className="overview-breakdown-toggle"
+                      aria-pressed="false"
+                      onClick={() => setBreakdown(true)}
+                    >
+                      Stacked by fuel
+                    </button>
+                  )}
+                </>
+              )}
+              {dates.length > recorded.size && (
+                <span data-unrecorded>Unrecorded day</span>
+              )}
+              {showBreakdown && (
+                <div className="overview-fuel-legend">
+                  {fuelMix
+                    .filter((item) => item.liters > 0)
+                    .map((item) => (
+                      <span key={item.grade} data-grade={item.grade}>
+                        {fuelGradeName(item.grade)}
+                      </span>
+                    ))}
+                </div>
+              )}
             </div>
           </div>
         ) : (
@@ -248,6 +329,25 @@ export function ShiftPerformance({
               </button>
             ))}
           </div>
+          {selectedBreakdown && (
+            <ul
+              className="overview-day-mix"
+              aria-label="Fuel breakdown for selected day"
+            >
+              {selectedBreakdown.grades.map((item) => (
+                <li key={item.grade} data-grade={item.grade}>
+                  {fuelGradeName(item.grade)}{" "}
+                  <strong>{number(item.liters, 1)} L</strong>
+                </li>
+              ))}
+              {selectedBreakdown.unclassified > 0 && (
+                <li data-grade="unclassified">
+                  No grade recorded{" "}
+                  <strong>{number(selectedBreakdown.unclassified, 1)} L</strong>
+                </li>
+              )}
+            </ul>
+          )}
         </div>
       )}
       {fuelMix.some((item) => item.observed) && (
