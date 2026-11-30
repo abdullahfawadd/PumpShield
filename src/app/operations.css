@@ -1086,6 +1086,7 @@
 .app-shell .station-operations .ops-lane h3 {
   font-size: 14px;
   font-weight: 650;
+  color: var(--text);
 }
 .app-shell .station-operations .ops-lane > header b {
   color: var(--text-secondary);
@@ -1099,6 +1100,7 @@
   margin: 0 0 6px;
   font-size: 16px;
   overflow-wrap: anywhere;
+  color: var(--text);
 }
 .app-shell .station-operations .ops-card footer {
   justify-content: space-between;
@@ -1114,6 +1116,7 @@
 .app-shell .station-operations .ops-list-row h3 {
   margin: 0;
   font-weight: 650;
+  color: var(--text);
 }
 .app-shell .station-operations .ops-list-statuses {
   display: flex;
