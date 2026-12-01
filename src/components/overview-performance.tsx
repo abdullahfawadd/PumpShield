@@ -98,10 +98,13 @@ export function ShiftPerformance({
       };
     });
   const max = Math.max(1, ...bars.map((bar) => bar.value));
-  const selectedBar = bars.find((bar) =>
-    bar.records.some((day) => day.date === selected),
-  );
-  const selectedDay = selectedBar?.records.find((day) => day.date === selected);
+  const selectedBar =
+    bars.find((bar) => bar.records.some((day) => day.date === selected)) ??
+    bars.at(-1);
+  const selectedDay =
+    selectedBar?.records.find((day) => day.date === selected) ??
+    selectedBar?.records.at(-1);
+  const chartLabel = `${metric === "liters" ? "Litres dispensed" : "Revenue (Rs)"} by recorded ${weekly ? "week" : "day"}`;
   const names = [...FUEL_GRADES, "unclassified"] as const;
   const recordedShifts = series.reduce(
     (sum, day) => sum + day.shiftIds.length,
@@ -157,10 +160,16 @@ export function ShiftPerformance({
       </div>
       {bars.length > 0 ? (
         <>
+          <div className="station-plot-heading">
+            <strong>{chartLabel}</strong>
+            <span>
+              {series.length} of {days} days recorded
+            </span>
+          </div>
           <div
             className="station-sales-chart"
             role="region"
-            aria-label={`${metric === "liters" ? "Litres" : "Revenue"} by recorded ${weekly ? "week" : "day"}`}
+            aria-label={chartLabel}
           >
             <div className="station-sales-axis" aria-hidden="true">
               <span>{axisFormat.format(max)}</span>
@@ -174,11 +183,26 @@ export function ShiftPerformance({
                   <span />
                   <span />
                 </div>
-                {bars.map((bar) => (
+                {bars.map((bar, index) => (
                   <button
                     className="station-sales-bar"
                     key={bar.start}
                     aria-pressed={bar.start === selectedBar?.start}
+                    tabIndex={bar.start === selectedBar?.start ? 0 : -1}
+                    onKeyDown={(event) => {
+                      const next = {
+                        ArrowLeft: Math.max(index - 1, 0),
+                        ArrowRight: Math.min(index + 1, bars.length - 1),
+                        Home: 0,
+                        End: bars.length - 1,
+                      }[event.key];
+                      if (next === undefined) return;
+                      event.preventDefault();
+                      setSelected(bars[next].records.at(-1)!.date);
+                      event.currentTarget.parentElement
+                        ?.querySelectorAll<HTMLButtonElement>("button")
+                        [next]?.focus();
+                    }}
                     title={`${bar.label}, ${format(bar.value)}`}
                     aria-label={`${bar.label}, ${format(bar.value)}. View shifts`}
                     onClick={() => setSelected(bar.records.at(-1)!.date)}
@@ -210,11 +234,8 @@ export function ShiftPerformance({
               </div>
             </div>
           </div>
-          <div className="station-chart-caption">
-            <span>
-              {series.length} of {days} days recorded
-            </span>
-            {showBreakdown && (
+          {showBreakdown && (
+            <div className="station-chart-caption">
               <ul className="station-chart-legend" aria-label="Fuel legend">
                 {names
                   .filter((fuel) => bars.some((bar) => bar.parts.has(fuel)))
@@ -226,8 +247,8 @@ export function ShiftPerformance({
                     </li>
                   ))}
               </ul>
-            )}
-          </div>
+            </div>
+          )}
           {selectedBar && selectedDay ? (
             <div className="station-chart-detail" aria-live="polite">
               <div>

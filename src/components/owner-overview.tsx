@@ -41,6 +41,7 @@ function subscribe(listener: () => void) {
   };
 }
 const serverLayout = () => "";
+const defaultPanelOrder = defaultOverviewLayout().order;
 
 export function OwnerOverview({
   data,
@@ -88,6 +89,9 @@ export function OwnerOverview({
   const visibleWidgets = layout.order.filter(
     (id) => !layout.hidden.includes(id),
   );
+  const usesDefaultOrder =
+    visibleWidgets.length === defaultPanelOrder.length &&
+    visibleWidgets.every((id, index) => id === defaultPanelOrder[index]);
 
   function saveLayout(next: OverviewLayout) {
     try {
@@ -238,29 +242,25 @@ export function OwnerOverview({
             </Button>
           )}
         </div>
-        {approved.length > 0 && (
-          <div className="station-action-row">
-            <span>
-              <strong>{approved.length}</strong>{" "}
-              {approved.length === 1 ? "delivery" : "deliveries"} ready to
-              receive
-            </span>
-            <button className="station-text-action" onClick={showApproved}>
-              View deliveries <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        {model.review.count > 0 && (
-          <div className="station-action-row">
-            <span>
-              <strong>{model.review.count}</strong> awaiting review
-            </span>
-            <button
-              className="station-text-action"
-              onClick={() => showPanel(reviewPanel.current)}
-            >
-              View queue <ArrowRight size={16} aria-hidden="true" />
-            </button>
+        {(approved.length > 0 || model.review.count > 0) && (
+          <div className="station-queues">
+            {approved.length > 0 && (
+              <button onClick={showApproved}>
+                <strong>{approved.length}</strong>
+                <span>
+                  {approved.length === 1 ? "delivery" : "deliveries"} ready to
+                  receive
+                </span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            )}
+            {model.review.count > 0 && (
+              <button onClick={() => showPanel(reviewPanel.current)}>
+                <strong>{model.review.count}</strong>
+                <span>awaiting review</span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            )}
           </div>
         )}
       </section>
@@ -332,7 +332,7 @@ export function OwnerOverview({
           )}
         </section>
       )}
-      <div className="station-panels">
+      <div className="station-panels" data-default-order={usesDefaultOrder}>
         {!visibleWidgets.length && (
           <div className="station-panel">
             <p>No panels visible.</p>

@@ -320,6 +320,10 @@ export function Workspace({
     (sum, account) => sum + account.balance,
     0,
   );
+  const availableCredit = accounts.reduce(
+    (sum, account) => sum + Math.max(0, account.credit_limit - account.balance),
+    0,
+  );
   const parchis = data.parchis.filter((p) => p.station_id === stationId);
   const currentShift = shifts.find((s) => s.status === "open");
   const clock = useClock();
@@ -933,15 +937,17 @@ export function Workspace({
                     icon={WalletCards}
                   />
                   <Stat
-                    label="Corporate accounts"
-                    value={String(accounts.length)}
-                    detail="Individually controlled credit limits"
+                    label="Available credit"
+                    value={
+                      privateMode ? "••••••" : compactRupees(availableCredit)
+                    }
+                    detail="Unused credit across individual accounts"
                     icon={Building2}
                   />
                   <Stat
-                    label="Recent fuel fills"
-                    value={String(parchis.length)}
-                    detail="In the loaded register"
+                    label="Corporate accounts"
+                    value={String(accounts.length)}
+                    detail="Each account has its own limit"
                     icon={ClipboardCheck}
                   />
                 </div>
@@ -981,55 +987,70 @@ export function Workspace({
               {owner &&
                 (accounts.length ? (
                   <div className="account-grid">
-                    {accounts.map((a) => (
-                      <section key={a.id} className="panel account-card">
-                        <span className="account-avatar">
-                          {a.name.slice(0, 2).toUpperCase()}
-                        </span>
-                        <h3>{a.name}</h3>
-                        <span className="muted">Outstanding balance</span>
-                        <strong className="account-balance">
-                          {moneyLabel(a.balance)}
-                        </strong>
-                        <div className="progress-track">
-                          <i
-                            className={
-                              a.balance / a.credit_limit > 0.85
-                                ? "warning-fill"
-                                : ""
-                            }
-                            style={{
-                              width: `${Math.min(100, (a.balance / a.credit_limit) * 100)}%`,
-                            }}
-                          />
-                        </div>
-                        <div className="account-limit">
-                          <span>
-                            {Math.round((a.balance / a.credit_limit) * 100)}%
-                            used
-                          </span>
-                          <span>Limit {moneyLabel(a.credit_limit)}</span>
-                        </div>
-                        <div className="account-actions">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => open("account_detail", a.id)}
-                          >
-                            Manage vehicles
-                            <ArrowUpRight size={13} />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => open("payment", a.id)}
-                          >
-                            <ArrowDownLeft size={14} />
-                            Payment
-                          </Button>
-                        </div>
-                      </section>
-                    ))}
+                    {accounts.map((a) => {
+                      const remaining = Math.max(0, a.credit_limit - a.balance);
+                      const used =
+                        a.credit_limit > 0
+                          ? (a.balance / a.credit_limit) * 100
+                          : null;
+                      return (
+                        <section
+                          key={a.id}
+                          className="account-card account-comparison"
+                        >
+                          <h3>{a.name}</h3>
+                          <dl className="account-balances">
+                            <div>
+                              <dt>Outstanding</dt>
+                              <dd>{moneyLabel(a.balance)}</dd>
+                            </div>
+                            <div>
+                              <dt>Available</dt>
+                              <dd>{moneyLabel(remaining)}</dd>
+                            </div>
+                          </dl>
+                          <div className="account-utilization">
+                            <div className="account-limit">
+                              <span>Limit {moneyLabel(a.credit_limit)}</span>
+                              {!privateMode && used !== null && (
+                                <span>{number(used, 1)}% used</span>
+                              )}
+                            </div>
+                            {!privateMode && used !== null && (
+                              <div
+                                className="progress-track"
+                                aria-hidden="true"
+                              >
+                                <i
+                                  className={used > 85 ? "warning-fill" : ""}
+                                  style={{
+                                    width: `${Math.max(0, Math.min(100, used))}%`,
+                                  }}
+                                />
+                              </div>
+                            )}
+                          </div>
+                          <div className="account-actions">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => open("account_detail", a.id)}
+                            >
+                              Manage vehicles
+                              <ArrowRight size={15} aria-hidden="true" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => open("payment", a.id)}
+                            >
+                              <ArrowDownLeft size={14} />
+                              Payment
+                            </Button>
+                          </div>
+                        </section>
+                      );
+                    })}
                   </div>
                 ) : (
                   <section className="panel">
@@ -1047,6 +1068,10 @@ export function Workspace({
                   <div className="panel-heading">
                     <div>
                       <h2>Digital parchi ledger</h2>
+                      <p>
+                        {parchis.length} recent{" "}
+                        {parchis.length === 1 ? "fuel fill" : "fuel fills"}
+                      </p>
                     </div>
                   </div>
                   {parchis.length ? (
@@ -1163,7 +1188,10 @@ export function Workspace({
                         </div>
                         <div className="stock-card-footer">
                           <Clock3 size={13} />
-                          Last updated {date(t.updated_at)}
+                          Recorded{" "}
+                          <time dateTime={t.updated_at}>
+                            {date(t.updated_at)}
+                          </time>
                         </div>
                         {t.calibration_document && (
                           <a
@@ -1181,12 +1209,30 @@ export function Workspace({
                             <div>
                               <span>Last reconciled shift</span>
                               <strong>{reconciliation.shift.name}</strong>
-                              <small>
-                                {number(reconciliation.reading.sold, 1)} L
-                                dispensed,{" "}
-                                {number(reconciliation.reading.actual, 1)} L
-                                measured
-                              </small>
+                              <dl>
+                                <div>
+                                  <dt>Expected</dt>
+                                  <dd>
+                                    {number(reconciliation.reading.expected, 1)}{" "}
+                                    L
+                                  </dd>
+                                </div>
+                                <div>
+                                  <dt>Measured</dt>
+                                  <dd>
+                                    {number(reconciliation.reading.actual, 1)} L
+                                  </dd>
+                                </div>
+                                <div>
+                                  <dt>Variance</dt>
+                                  <dd>
+                                    {reconciliation.reading.variance >= 0.05 &&
+                                      "+"}
+                                    {number(reconciliation.reading.variance, 1)}{" "}
+                                    L
+                                  </dd>
+                                </div>
+                              </dl>
                             </div>
                             <Button
                               variant="secondary"
@@ -1318,7 +1364,6 @@ export function Workspace({
                 <h2 id="workspace-appearance-heading">Appearance</h2>
                 <AppearanceOptions />
               </section>
-              <WorkspaceAuditLog events={data.events} />
               <div className="settings-grid">
                 <section className="panel">
                   <div className="panel-heading">
@@ -1462,7 +1507,7 @@ export function Workspace({
               <section className="panel">
                 <div className="panel-heading">
                   <div>
-                    <h2>People & access</h2>
+                    <h2>People and access</h2>
                   </div>
                   <Button variant="secondary" onClick={() => open("invite")}>
                     <Plus size={15} />
@@ -1545,6 +1590,7 @@ export function Workspace({
                   </table>
                 </div>
               </section>
+              <WorkspaceAuditLog events={data.events} />
             </>
           )}
         </main>

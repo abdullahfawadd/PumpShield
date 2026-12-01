@@ -97,8 +97,48 @@
   gap: 12px;
   padding: 8px clamp(13px, 2vw, 23px);
 }
-.station-action-row + .station-action-row {
-  border-top: 1px solid var(--border);
+.station-queues {
+  display: grid;
+  border-block-start: 1px solid var(--border);
+}
+.station-queues > button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px clamp(13px, 2vw, 23px);
+  text-align: start;
+  color: var(--text);
+}
+.station-queues > button + button {
+  border-block-start: 1px solid var(--border);
+}
+.station-queues strong {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.station-queues svg {
+  color: var(--text-secondary);
+}
+@media (hover: hover) {
+  .station-queues button:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (min-width: 1051px) {
+  .station-action-list:has(.station-queues) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    padding-block: 5px;
+  }
+  .station-queues {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--border);
+  }
 }
 .station-shift-row {
   padding-block: 16px;
@@ -185,6 +225,27 @@
 }
 .station-panels .station-delivery {
   grid-column: 1 / -1;
+}
+.station-delivery {
+  container-type: inline-size;
+}
+@media (min-width: 1200px) {
+  .station-panels[data-default-order="true"] {
+    grid-template:
+      "inventory sales" auto
+      "inventory receiving" 1fr
+      / minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 28px clamp(22px, 3vw, 42px);
+  }
+  .station-panels[data-default-order="true"] .station-inventory {
+    grid-area: inventory;
+  }
+  .station-panels[data-default-order="true"] .station-sales {
+    grid-area: sales;
+  }
+  .station-panels[data-default-order="true"] .station-delivery {
+    grid-area: receiving;
+  }
 }
 .station-panel {
   min-width: 0;
@@ -425,6 +486,18 @@
   align-items: start;
   gap: 8px;
 }
+.station-plot-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-block: 3px 12px;
+  font-size: 13px;
+}
+.station-plot-heading span {
+  color: var(--text-secondary);
+}
 .station-sales-axis,
 .station-sales-grid {
   display: flex;
@@ -470,7 +543,13 @@
   min-width: 0;
 }
 .station-sales-bar[aria-pressed="true"] {
-  background: var(--secondary);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow: inset 0 -2px var(--text);
+}
+@media (hover: hover) {
+  .station-sales-bar:hover {
+    background: color-mix(in srgb, var(--text) 9%, transparent);
+  }
 }
 .station-bar-fill {
   display: flex;
@@ -832,7 +911,7 @@
   font-size: 13px;
 }
 
-@media (min-width: 1051px) {
+@container (min-width: 670px) {
   .station-receiving {
     display: grid;
     grid-template-columns: minmax(235px, 0.8fr) minmax(0, 1.2fr);

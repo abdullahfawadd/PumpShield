@@ -27,6 +27,8 @@
   --nav-active: #ebebee;
   --nav-accent: var(--text);
   --raised-neutral: #f7f7f8;
+  --workspace-radius: 12px;
+  --workspace-caption-size: 13px;
   --console-line: var(--border);
   --console-ink: var(--text);
   --tank-petrol: #3269af;

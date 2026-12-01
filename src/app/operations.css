@@ -1083,6 +1083,9 @@
   padding: 10px;
   border-radius: 12px;
 }
+.app-shell .station-operations .ops-lane:has(.ops-lane-empty) {
+  background: transparent;
+}
 .app-shell .station-operations .ops-lane h3 {
   font-size: 14px;
   font-weight: 650;

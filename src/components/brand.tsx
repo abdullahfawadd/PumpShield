@@ -4,8 +4,14 @@ export function BrandMark() {
       <path
         fill="currentColor"
         fillRule="evenodd"
-        d="M5 29V3h12a10 10 0 0 1 0 20h-5v6H5Zm7-19v6h5a3 3 0 0 0 0-6h-5Z"
-        clipRule="evenodd"
+        d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14c0 5-4.8 8.6-8 10-3.2-1.4-8-5-8-10V5Zm4 2v6h8V7H8Z"
+      />
+      <path
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M19 15h2a2 2 0 0 1 2 2v4a2.5 2.5 0 0 0 5 0V12l-4-5m1 2v4l3 2"
       />
     </svg>
   );

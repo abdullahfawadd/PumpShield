@@ -293,9 +293,14 @@ export function StationOperations({
       const aClosed = terminal.includes(a.status);
       const bClosed = terminal.includes(b.status);
       if (aClosed !== bClosed) return Number(aClosed) - Number(bClosed);
-      return aClosed
-        ? 0
-        : (priorityRank[b.priority] ?? 0) - (priorityRank[a.priority] ?? 0);
+      if (aClosed) return 0;
+      const priority =
+        (priorityRank[b.priority] ?? 0) - (priorityRank[a.priority] ?? 0);
+      if (priority) return priority;
+      const aDue = Date.parse(a.due_at ?? "");
+      const bDue = Date.parse(b.due_at ?? "");
+      if (Number.isFinite(aDue) && Number.isFinite(bDue)) return aDue - bDue;
+      return Number(Number.isFinite(bDue)) - Number(Number.isFinite(aDue));
     });
   const boardStages = stageFilter === "all" ? config.stages : [stageFilter];
   const canCreate = owner || kind === "maintenance" || kind === "handover";
@@ -588,7 +593,11 @@ export function StationOperations({
                   ))}
                 {!items.some((i) => i.status === stage) && (
                   <div className="ops-lane-empty">
-                    <span>No records</span>
+                    <span>
+                      {hasFilters
+                        ? "No matching records"
+                        : "No work at this stage"}
+                    </span>
                   </div>
                 )}
               </div>
