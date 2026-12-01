@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useClock } from "@/lib/use-clock";
 import type { Shift } from "@/lib/types";
 import { date, money, number } from "@/lib/utils";
-import { ArrowUpRight } from "./icons";
+import { ArrowRight } from "./icons";
 import { Button } from "./ui/button";
 const statusLabel = {
   open: "Open",
@@ -45,14 +45,14 @@ export function ShiftRegister({
         : owner && s.status === "review"
           ? "Review"
           : "View record"}
-      <ArrowUpRight size={14} />
+      <ArrowRight size={14} aria-hidden="true" />
     </Button>
   );
   const variance = (s: Shift) =>
     s.result
       ? privateMode
-        ? "PKR ••••••"
-        : money(s.result.cash_variance)
+        ? "Rs ••••••"
+        : `${s.result.cash_variance >= 0.01 ? "+" : ""}${money(s.result.cash_variance)}`
       : "—";
   const badge = (s: Shift) => {
     const overdue = s.status === "open" && Date.parse(s.due_at) <= now;
@@ -106,12 +106,12 @@ export function ShiftRegister({
               <thead>
                 <tr>
                   <th>Shift</th>
-                  <th>Opened · PKT</th>
+                  <th>Opened (PKT)</th>
                   <th>Status</th>
                   {owner && (
                     <>
-                      <th>Dispensed · L</th>
-                      <th>Cash variance · PKR</th>
+                      <th>Dispensed (L)</th>
+                      <th>Cash variance</th>
                     </>
                   )}
                   <th>

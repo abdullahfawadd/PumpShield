@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import {
-  ArrowUpRight,
+  ArrowRight,
   GripVertical,
   LockKeyhole,
   Truck,
@@ -55,6 +55,38 @@ function deliveryAction(status: Delivery["status"], owner: boolean) {
       return "View voided order";
   }
 }
+function deliveryStageTime(delivery: Delivery) {
+  switch (delivery.status) {
+    case "submitted":
+      return delivery.submitted_at;
+    case "approved":
+      return delivery.approved_at;
+    case "decanted":
+      return delivery.decanted_at;
+    case "voided":
+      return delivery.voided_at;
+    case "dispatched":
+      return delivery.created_at;
+  }
+}
+
+function DeliveryTimestamp({ delivery }: { delivery: Delivery }) {
+  const stageTime = deliveryStageTime(delivery);
+  const hasStageTime = Number.isFinite(Date.parse(stageTime ?? ""));
+  const timestamp = hasStageTime ? stageTime : delivery.created_at;
+  if (!timestamp || !Number.isFinite(Date.parse(timestamp))) return null;
+
+  return (
+    <span className="board-timestamp">
+      <Clock3 size={14} aria-hidden="true" />
+      <time dateTime={timestamp}>
+        {!hasStageTime && "Created "}
+        {date(timestamp)}
+      </time>
+    </span>
+  );
+}
+
 export function DeliveryBoard({
   deliveries,
   owner,
@@ -76,11 +108,13 @@ export function DeliveryBoard({
   const [view, setView] = useState<"auto" | "board" | "list">("auto");
   const mobile = useMobileLayout();
   const layout = view === "auto" ? (mobile ? "list" : "board") : view;
-  const visible = deliveries.filter((d) =>
-    filter === "all"
-      ? !["archived", "voided"].includes(d.status)
-      : d.status === filter,
+  const allDeliveries = deliveries.filter(
+    ({ status }) => status !== "archived" && status !== "voided",
   );
+  const visible =
+    filter === "all"
+      ? allDeliveries
+      : deliveries.filter((d) => d.status === filter);
   function menu(d: Delivery) {
     if (!owner || !["dispatched", "submitted", "approved"].includes(d.status))
       return null;
@@ -155,7 +189,12 @@ export function DeliveryBoard({
               .filter((s) => owner || s.id !== "voided")
               .map((s) => (
                 <option value={s.id} key={s.id}>
-                  {deliveryStageLabel(s.id)}
+                  {deliveryStageLabel(s.id)} (
+                  {
+                    deliveries.filter((delivery) => delivery.status === s.id)
+                      .length
+                  }
+                  )
                 </option>
               ))}
           </select>
@@ -277,18 +316,12 @@ export function DeliveryBoard({
                               <strong>{number(d.invoice)} L</strong> invoice
                             </span>
                           )}
-                          <time
-                            className="board-timestamp"
-                            dateTime={d.created_at}
-                          >
-                            <Clock3 size={13} aria-hidden="true" />
-                            {date(d.created_at)}
-                          </time>
+                          <DeliveryTimestamp delivery={d} />
                         </div>
                         <div className="board-card-actions">
                           <button type="button" onClick={() => onOpen(d.id)}>
                             {deliveryAction(d.status, owner)}
-                            <ArrowUpRight size={13} />
+                            <ArrowRight size={15} aria-hidden="true" />
                           </button>
                           {owner &&
                             ["approved", "decanted"].includes(d.status) && (
@@ -323,16 +356,15 @@ export function DeliveryBoard({
               <article key={d.id} className="delivery-list-card">
                 <div className="delivery-list-identity">
                   <h3>{d.vehicle}</h3>
-                  <p>
-                    {d.delivery_challan_no || d.reference} · {d.depot}
-                  </p>
+                  <p>{d.delivery_challan_no || d.reference}</p>
+                  <p>{d.depot}</p>
                 </div>
                 <div className="delivery-list-meta">
                   <span className={`status delivery-status-${d.status}`}>
                     <stage.icon size={14} />
                     {deliveryStageLabel(stage.id)}
                   </span>
-                  <time dateTime={d.created_at}>{date(d.created_at)}</time>
+                  <DeliveryTimestamp delivery={d} />
                   {menu(d)}
                 </div>
                 {owner && (
@@ -353,7 +385,7 @@ export function DeliveryBoard({
                   onClick={() => onOpen(d.id)}
                 >
                   {deliveryAction(d.status, owner)}
-                  <ArrowUpRight size={15} />
+                  <ArrowRight size={15} aria-hidden="true" />
                 </button>
               </article>
             );

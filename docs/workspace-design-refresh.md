@@ -46,7 +46,7 @@ The updated ink `#112820` measures 15.58:1 on white. Secondary text `#435950` me
 
 ## Tank and sales visualization
 
-The current workspace uses a warm off-white canvas, evergreen navigation and green actions. Apricot marks the selected destination and chart reading. Petrol, Diesel and High Octane use teal, copper and violet respectively. The tank cards share a proportional scale and display recorded volume, capacity and fill percentage. Selecting a tank shows available capacity and opens the relevant stock or shift record. Stations display their configured tanks, including multiple tanks of the same grade.
+The earlier workspace used a warm off-white canvas, evergreen navigation and green actions. The tank cards share a proportional scale and display recorded volume, capacity and fill percentage. Selecting a tank shows available capacity and opens the relevant stock or shift record. Stations display their configured tanks, including multiple tanks of the same grade.
 
 The fuel mix uses recorded litres in the selected date range. Selecting a grade filters the shift chart. The mix distinguishes missing observations from a recorded zero and flags a mismatch with the total. The receiving strip reflects counts in the accompanying stage buttons.
 
@@ -63,3 +63,15 @@ Evergreen text `#182a22` measures 15.07:1 on white. Secondary text `#4d6055` mea
 Street maps start flat and use OpenFreeMap Liberty. Terrain requests real elevation on demand and tilts the view to show relief. If elevation fails, the map returns to Street and shows an explanation. The selected station and delivery trail retain their own pins and the street fallback. [MapLibre terrain example](https://maplibre.org/maplibre-gl-js/docs/examples/3d-terrain/)
 
 The document library, delivery checks, shift evidence and account ledgers open records in the workspace. Back and Close dismiss the preview. PDF downloads use the existing report generator and the same authorized record. Evidence previews are fetched on demand with private, no-store responses.
+
+## Paper and charcoal workspace
+
+`src/app/workspace-appearance.css` defines signed-in colors for the shell and workflow dialogs. Light mode uses the original paper palette and dark mode uses the original neutral charcoal palette. Navigation is monochrome in both themes. Operational statuses retain their own colors. Petrol blue, Diesel slate and High Octane violet carry across tank fills, stock levels and sales. Primary actions use dark surfaces in light mode and light surfaces in dark mode.
+
+The default overview puts stock and the latest reconciliation on the left, with sales and receiving stacked on the right. Phones and customized layouts follow the panel reading order. Desktop receiving adapts to the available panel width. Route details keep the compact tanker photo and label unavailable ETA data.
+
+The PumpShield mark pairs a dispenser silhouette with a shield-shaped base. It uses the same geometry on the sign-in screen, the sidebar, the browser tab and the installed app. Clear space and a single foreground color keep the small mark readable. [OpenAI design guidelines](https://openai.com/brand/)
+
+The shift action and receiving queue share a row on wide screens. On phones the queue sits below the shift action, with the whole row available to tap. The sales chart names the quantity it plots, opens on the latest recorded period and exposes the underlying shifts. Operators can tap a bar, use Left or Right to move by period, or use Home and End to reach the first and last readings. The chart uses the existing Astryx menu for selecting a day within a week. [Apple chart guidance](https://developer.apple.com/design/human-interface-guidelines/charting-data) · [Meta Astryx](https://github.com/meta/astryx) · [Vercel Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines)
+
+Deliveries display the time of the recorded stage, with a labelled creation-time fallback. Stock and shift detail compare expected and measured values with signed variance. Closing still requires the existing evidence and confirmation. Credit uses a comparison list and sums unused credit per account. Hiding amounts also hides utilization. The document register groups reference, source and date. Settings places the audit history after the controls people use to manage the station.

@@ -26,8 +26,9 @@ export function DocumentCentre({
             id: d.id,
             kind: "claim",
             type: "Delivery claim",
-            title: d.reference,
-            subtitle: `${d.vehicle} · ${d.depot}`,
+            title: d.delivery_challan_no || d.reference,
+            subtitle: `${d.vehicle}, ${d.depot}`,
+            reference: d.reference,
             at: d.approved_at,
             href: `/api/documents/claim/${d.id}`,
           })),
@@ -38,6 +39,7 @@ export function DocumentCentre({
             kind: "parchi",
             type: "Fuel parchi",
             title: p.id.slice(0, 8).toUpperCase(),
+            reference: p.id,
             subtitle:
               data.accounts.find((a) => a.id === p.account_id)?.name ||
               "Account",
@@ -51,6 +53,7 @@ export function DocumentCentre({
             kind: "statement",
             type: "Account statement",
             title: a.name,
+            reference: "",
             subtitle: "",
             at: "",
             href: `/api/documents/statement/${a.id}`,
@@ -61,7 +64,7 @@ export function DocumentCentre({
   const visible = rows.filter(
     (r) =>
       (kind === "all" || r.kind === kind) &&
-      `${r.title} ${r.subtitle} ${r.type}`
+      `${r.title} ${r.reference} ${r.subtitle} ${r.type}`
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   );
@@ -106,7 +109,13 @@ export function DocumentCentre({
               <span>{r.type}</span>
               <h3>{r.title}</h3>
               {r.subtitle && <p>{r.subtitle}</p>}
-              {r.at && <time dateTime={r.at}>{date(r.at)}</time>}
+            </div>
+            <div className="document-date">
+              {r.at && Number.isFinite(Date.parse(r.at)) ? (
+                <time dateTime={r.at}>{date(r.at)}</time>
+              ) : r.kind === "statement" ? (
+                <span>Current ledger</span>
+              ) : null}
             </div>
             <span className="document-open">
               <span>Preview</span>
@@ -142,7 +151,8 @@ export function DocumentCentre({
       </div>
       {rows.length > 0 && (
         <p className="ops-footnote">
-          Showing recent claims and parchis. Statements use the current ledger.
+          This list includes recent claims and parchis for this station.
+          Statements use the current ledger.
         </p>
       )}
     </section>

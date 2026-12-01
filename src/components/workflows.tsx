@@ -1119,7 +1119,7 @@ function CloseShift({
       op="close_shift"
       base={{ station_id: stationId, id: shift.id }}
       onDone={onDone}
-      submit="Submit & permanently lock shift"
+      submit="Submit and lock shift"
       transform={(f) => {
         for (const item of [...tanks, ...nozzles])
           if (!photos[item.id])
@@ -1160,7 +1160,7 @@ function CloseShift({
       </div>
       <h3 className="form-section-title">
         <Fuel size={17} />
-        01 / Nozzle readings
+        Nozzle readings
       </h3>
       {nozzles.map((n) => (
         <div key={n.id} className="reading-card">
@@ -1196,12 +1196,12 @@ function CloseShift({
       ))}
       <h3 className="form-section-title">
         <ClipboardCheck size={17} />
-        02 / Physical tank dips
+        Physical tank dips
       </h3>
       {tanks.map((t) => (
         <div key={t.id} className="reading-card">
           <Field
-            label={`${t.name} · Closing dip (mm)`}
+            label={`Closing dip for ${t.name} (mm)`}
             name={`dip_${t.id}`}
             type="number"
             min={0}
@@ -1217,7 +1217,7 @@ function CloseShift({
           />
         </div>
       ))}
-      <h3 className="form-section-title">03 / Cash & settlement</h3>
+      <h3 className="form-section-title">Cash and settlement</h3>
       <div className="form-grid">
         <Field
           label="Physical cash handed over (PKR)"
@@ -1241,10 +1241,17 @@ function CloseShift({
         queueField
         label="Capture POS settlement report"
       />
-      <label className="checkbox-label">
-        <input type="checkbox" required /> I confirm these are the actual
-        closing readings and funds handed over.
-      </label>
+      <div className="shift-close-review">
+        <h3>Check before locking the shift</h3>
+        <p>
+          Check the readings, evidence and amounts above. Once submitted, the
+          record is locked and any flagged variance is sent for review.
+        </p>
+        <label className="checkbox-label">
+          <input type="checkbox" required /> I confirm the closing readings and
+          funds handed over.
+        </label>
+      </div>
     </ActionForm>
   );
 }
@@ -1268,6 +1275,11 @@ function ShiftDetail({
   onDone: () => void;
 }) {
   const r = s.result;
+  const tolerance =
+    data.stations.find((station) => station.id === s.station_id)?.tolerance ??
+    15;
+  const formatVariance = (value: number) =>
+    `${value >= 0.05 ? "+" : ""}${number(value, 1)} L`;
   return (
     <div className="detail-stack">
       {s.submission?.offline_request_id && (
@@ -1296,14 +1308,18 @@ function ShiftDetail({
               reconciliation.
             </div>
           )}
+          <div className="shift-reading-heading">
+            <h3>Tank reconciliation</h3>
+            <p>Variance is measured stock minus expected stock.</p>
+          </div>
           <div className="table-scroll shift-variance-desktop">
             <table>
               <thead>
                 <tr>
                   <th>Tank</th>
-                  <th>Sold</th>
-                  <th>Expected</th>
-                  <th>Actual</th>
+                  <th>Dispensed</th>
+                  <th>Expected stock</th>
+                  <th>Measured stock</th>
                   <th>Variance</th>
                 </tr>
               </thead>
@@ -1316,14 +1332,10 @@ function ShiftDetail({
                     <td>{number(t.actual, 1)} L</td>
                     <td
                       className={
-                        Math.abs(t.variance) >
-                        (data.stations.find((st) => st.id === s.station_id)
-                          ?.tolerance || 15)
-                          ? "text-danger"
-                          : ""
+                        Math.abs(t.variance) > tolerance ? "text-danger" : ""
                       }
                     >
-                      {number(t.variance, 1)} L
+                      {formatVariance(t.variance)}
                     </td>
                   </tr>
                 ))}
@@ -1335,16 +1347,13 @@ function ShiftDetail({
             aria-label="Tank reconciliation"
           >
             {r.tanks.map((tank) => {
-              const tolerance =
-                data.stations.find((station) => station.id === s.station_id)
-                  ?.tolerance ?? 15;
               const exceedsTolerance = Math.abs(tank.variance) > tolerance;
               return (
                 <article key={tank.tank_id}>
                   <header>
                     <strong>{tank.name}</strong>
                     <b className={exceedsTolerance ? "text-danger" : ""}>
-                      {number(tank.variance, 1)} L variance
+                      {formatVariance(tank.variance)} variance
                     </b>
                   </header>
                   <dl>
@@ -1365,6 +1374,7 @@ function ShiftDetail({
               );
             })}
           </div>
+          <h3>Cash reconciliation</h3>
           <div className="receipt-lines">
             <p>
               <span>Nozzle revenue</span>
