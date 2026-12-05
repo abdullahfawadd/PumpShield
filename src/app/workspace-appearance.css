@@ -1016,3 +1016,39 @@
     gap: 5px;
   }
 }
+
+/* Whisper elevation for workspace surfaces. */
+.app-shell
+  .workspace-content
+  :is(.panel, .stat-card, .stock-card, .account-card, .ops-card, .delivery-list-card) {
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.05),
+    0 1px 3px rgb(16 24 40 / 0.04);
+}
+.app-shell[data-workspace-theme="dark"]
+  .workspace-content
+  :is(.panel, .stat-card, .stock-card, .account-card, .ops-card, .delivery-list-card) {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.app-shell .workspace-content .table-scroll {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.app-shell .workspace-content .table-scroll thead th {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.app-shell .workspace-content .table-scroll tbody tr {
+  transition: background-color 120ms;
+}
+.app-shell .workspace-content .table-scroll tbody tr:hover td {
+  background: var(--raised-neutral);
+}
+.app-shell .workspace-content .table-scroll td:last-child,
+.app-shell .workspace-content .table-scroll th:last-child {
+  padding-right: 18px;
+}
+.app-shell .workspace-content .table-scroll td:first-child,
+.app-shell .workspace-content .table-scroll th:first-child {
+  padding-left: 18px;
+}

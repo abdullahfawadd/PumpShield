@@ -117,8 +117,9 @@ textarea {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: #79915c;
-  box-shadow: 0 0 0 3px #a9c47c26;
+  border-color: var(--focus, #2463aa);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--focus, #2463aa) 16%, transparent);
 }
 input::placeholder,
 textarea::placeholder {
@@ -148,12 +149,19 @@ table {
 }
 th {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--muted);
   padding: 14px 22px;
   background: #fafbf8;
   white-space: nowrap;
   border-block: 1px solid var(--line);
+}
+tbody tr {
+  transition: background-color 0.12s;
+}
+tbody tr:hover td {
+  background: color-mix(in srgb, var(--secondary, #eef1f4) 55%, transparent);
 }
 td {
   padding: 20px 22px;

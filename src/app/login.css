@@ -3,7 +3,7 @@
   --auth-ink: #14251f;
   --auth-muted: #465a51;
   --auth-accent: #185a46;
-  --auth-control: #82928a;
+  --auth-control: #74857c;
   --auth-surface: #fff;
   --auth-on-accent: #fff;
   display: grid;
@@ -98,6 +98,14 @@
   color: var(--auth-ink);
   font-size: 16px;
   padding: 0 13px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.station-auth-form input:focus {
+  border-color: var(--auth-accent);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--auth-accent) 14%, transparent);
 }
 .station-auth-form .password-input {
   position: relative;
@@ -131,9 +139,18 @@
   background: var(--auth-accent);
   color: var(--auth-on-accent);
   font-size: 15px;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.14);
+  transition:
+    background 0.15s,
+    box-shadow 0.15s,
+    transform 0.1s;
 }
 .station-auth-form .station-auth-submit:hover {
   background: color-mix(in srgb, var(--auth-accent) 87%, var(--auth-ink));
+  box-shadow: 0 3px 10px rgb(16 24 40 / 0.16);
+}
+.station-auth-form .station-auth-submit:active {
+  transform: translateY(1px);
 }
 .station-auth-note {
   margin: 0;
