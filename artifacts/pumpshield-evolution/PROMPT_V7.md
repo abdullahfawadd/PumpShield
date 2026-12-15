@@ -1,0 +1,3 @@
+# V7 • remove superseded files and publish a usable handoff
+
+The latest user instruction requires maintained Markdown and obsolete files to be cleaned up. Draft • delete historical design notes. Challenge • those notes include requested evidence, provenance and deployment limitations. Approved • mark dated records as historical with current pointers, rewrite active guidance, remove tracked unreachable media and obsolete selector rules, preserve unrelated edits and historical audit. Resolve the two internal action-width warnings in the 768 and 1366 samples. Verify links, references, responsive actions, type checks, tests, audit and build. Keep this branch local.

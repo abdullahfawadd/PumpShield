@@ -32,7 +32,7 @@ begin
  perform set_config('request.jwt.claim.sub',worker::text,true);
  choice=public.onboarding();assert jsonb_array_length(choice->'invitations')=2,'Recipient choices missing';
  assert not exists(select 1 from public.memberships where user_id=worker),'Read-only onboarding created membership';
- failed=false;begin perform public.command('join','{"intent":"create_workspace",}');exception when others then failed=true;end;assert failed,'Empty join auto-accepted an invitation';
+ failed=false;begin perform public.command('join','{}'::jsonb);exception when others then failed=true;end;assert failed,'Empty join auto-accepted an invitation';
  assert not exists(select 1 from public.memberships where user_id=worker),'Failed join created membership';
  perform public.command('decline_invite',jsonb_build_object('invitation_id',ib));
  assert jsonb_array_length(public.onboarding()->'invitations')=1,'Declined invitation remains selectable';

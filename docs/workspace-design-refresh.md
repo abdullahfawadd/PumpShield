@@ -1,77 +1,33 @@
-# PumpShield workspace design refresh
+# PumpShield workspace guide
 
-The Owner overview groups shift actions, sales, tank stock, receiving and recent work. Tank readings and sales link to the saved shift that explains them. Munshi’s home screen leads with station tasks and has a dedicated delivery register one tap away. The desktop sidebar can collapse to an icon rail and remembers the device’s preference. The phone drawer and bottom navigation retain labelled actions.
+Current branch design · 15 December 2026
 
-The station selector and device sync live in the top bar. Queued records, sync failures, offline readiness and manual refresh are available from the sync control. Synthetic records still carry the Design Lab label. Document lists, delivery filters and shift registers keep their primary controls near the records.
+[Role walkthrough](../artifacts/pumpshield-evolution/UX_WORKFLOW_AUDIT.md) · [Visual review](../artifacts/pumpshield-evolution/VISUAL_QA.md) · [Gallery](../artifacts/pumpshield-evolution/gallery.html) · [Asset sheet](../artifacts/pumpshield-evolution/assets.html)
 
-## Design references
+## Navigation and access
 
-| Reference | Decision in PumpShield |
-| --- | --- |
-| [Samsara platform design](https://www.samsara.com/blog/meet-the-new-samsara-platform-experience) | Keep the active destination visible when the sidebar is collapsed. Give the recovered space to operational records. |
-| [MyGeotab asset management](https://support.geotab.com/help/mygeotab/managing-users-and-vehicles/asset-setup-and-management/assets) | Give exceptions a visible place when they need attention. Link the summary back to the source record. |
-| [Fleetio work order overview](https://help.fleetio.com/en_US/maintenance/work-order-overview) | Use record status and next action to organize lists and filters. |
-| [Electronic Cargo on Dribbble](https://dribbble.com/shots/26678832-Electronic-Cargo-App-Logistics-Mobile-Dashboard) | Use restrained color and give each delivery one focal action and a compact progress summary. |
-| [Fleet Management System on Behance](https://www.behance.net/gallery/189812717/Fleet-Management-System/modules/1073410189) | Reorder information for the phone, with a vertical ledger and readable stock or sales figures. |
-| [Astryx accessibility checklist](https://github.com/meta/astryx/wiki/Accessibility-Checklist) and [axe-core](https://github.com/dequelabs/axe-core) | Check contrast pairs, selected states, keyboard focus and accessibility names in the rendered app. |
-| [Emil Kowalski’s design skills](https://github.com/emilkowalski/skills) and [Julio’s design skills](https://github.com/juliobsz/skills) | Review the interface in a browser and keep motion limited to changes in state. |
+The station switcher, sync control and Owner privacy switch share the header. The side rail collapses on desktop. Phones have labelled bottom navigation and a drawer for less frequent actions. Workspace, station and allowed record identifiers follow browser history. Owner modules stay out of the Munshi navigation and server role checks protect data independently.
 
-## Daylight contrast
+The Owner overview starts with the shift, reviews and deliveries ready for physical receipt. Select a fuel grade to see tank readings and open the source shift. Use the sales chart's keyboard controls or underlying shift records. Customization stores panel order and visibility on the device. Blank dates never imply zero sales.
 
-| Text | Surface | WCAG contrast |
-| --- | --- | --- |
-| `#13221e` | `#fff` | 16.47:1 |
-| `#465d54` | `#eef1ef` | 6.25:1 |
-| `#fff` | `#13483c` | 10.40:1 |
-| `#13221e` | `#d9eea6` | 13.12:1 |
+Munshi Home shows shift status, arrival counts, a parchi shortcut and individual incoming trucks. Opening an arrival keeps evidence, seal checks, approval and physical decant separate. On the shift register, a filter that hides the open row retains a close action. Verified and awaiting-review records are clearly distinguished.
 
-The app draws stock and performance graphics from recorded data and reuses the original tanker illustration in the delivery view. The product’s sign-in artwork and measured-stock, receiving and reconciliation rules are preserved.
+## Inputs and feedback
 
-## Station workflow iteration
+Use the shared button, labelled field and dialog components. Preserve native required fields, units and error text. Return focus after closing dialogs. Search states should explain an empty result and offer a reset. For irrevocable actions, identify the affected record and explain the effect before confirmation. Closing a shift requires checking its evidence. Changing the pass resets unsaved fields and invalidates earlier capture completions.
 
-The overview pairs review and receiving counts with the current shift. Receiving opens its filtered register. Tank tiles expose capacity and the related reconciliation, and sales retain daily figures and explicitly show gaps in loaded dates. The interface now uses individually imported Tabler icons, including a delivery truck, reconciliation clipboard, receipt, document certificate, and half-full fuel mark. [Tabler Icons](https://github.com/tabler/tabler-icons)
+## Data and drawing conventions
 
-The mobile price, access, and fuel-fill ledgers retain each field and action in a stacked row. The location form accepts typed coordinates if a map tap or geolocation is inconvenient. Fuel price and work due-time inputs use PKT. Cancelling an invitation has its own review step. Station Work exposes assigned, overdue and closed filters and starts with the available next action.
+The [theme definitions](../src/app/workspace-appearance.css) cover System, Light and Dark. Signal Blue indicates an action or selected item. Teal and slate differentiate grades. Warnings and errors include text. Graphics use the station's saved records. The horizontal comparison scales expected and actual quantities from a common zero. The tank fill shows volume percentage, so operators must use a certified dip chart for conversion. Invalid quantities remain unavailable. Over-capacity amounts are reported explicitly.
 
-| Additional reference | Application |
-| --- | --- |
-| [Veeder-Root THE PLUS VIEW](https://www.veeder.com/us/automatic-tank-gauging-products/tls-450plus-automatic-tank-gauge/remote-connectivity-options-tls4xx-series-atg) | Show recorded tank volumes and reconciliation freshness together. |
-| [RonDesignLab StreamLogic](https://dribbble.com/shots/27200805-StreamLogic-Industrial-Dashboard-Smart-Pump-Monitoring-UI) | Use a compact workload row above stock and reporting. |
-| [RonDesignLab Luma sales dashboard](https://dribbble.com/shots/27902475-Luma-Sales-Performance-Analytics-Mobile-App-UI) | Keep date and fuel filters beside the sales display. |
-| [Q Industrial on Awwwards](https://www.awwwards.com/sites/q-industrial/) | Use dark industrial surfaces around the operational visual and lighter surfaces around records. |
-| [GitHub Primer data visualization](https://primer-docs-preview.github.com/product/ui-patterns/data-visualization/) | Keep readings and dates explicit and preserve the daily data ledger. |
-| [Chrome responsive-table guidance](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/ui-atoms/responsive-table.md) | Preserve column associations and visible field labels as records reflow. |
+Document search covers recent approved claims and fills alongside current statements. The day filter follows approval or fill time in Karachi. A fresh PDF may differ from an earlier preview when a ledger changes.
 
-The updated ink `#112820` measures 15.58:1 on white. Secondary text `#435950` measures 6.75:1 on the warm station surface `#f1f3ed`. White text on action green `#154838` measures 10.42:1.
+## Offline and tracking
 
-## Tank and sales visualization
+Offline access depends on preparation in the same browser. A device can queue evidence during loss of connectivity. On reconnect, preserve eligible nozzle values and block mismatches. Server checks remain authoritative. The older passphrase path is for recovery. Never remove device storage as part of a visual refresh.
 
-The earlier workspace used a warm off-white canvas, evergreen navigation and green actions. The tank cards share a proportional scale and display recorded volume, capacity and fill percentage. Selecting a tank shows available capacity and opens the relevant stock or shift record. Stations display their configured tanks, including multiple tanks of the same grade.
+The map uses provider attribution, a reported GPS trail and a locally bundled worker. Driver location sharing requires consent. The link can expire or be revoked. The map and photo capture still need testing on field hardware.
 
-The fuel mix uses recorded litres in the selected date range. Selecting a grade filters the shift chart. The mix distinguishes missing observations from a recorded zero and flags a mismatch with the total. The receiving strip reflects counts in the accompanying stage buttons.
+## Maintenance
 
-| Reference | Application |
-| --- | --- |
-| [SpeedTank](https://www.speedsol.com/estacion-speed-tank) and [Industrial Storage Tank Monitoring](https://dribbble.com/shots/27076653-Industrial-Storage-Tank-Monitoring-Dashboard) | Make the liquid surface visible, align vessels for comparison and keep exact readings beside the graphic. |
-| [TankClarity](https://www.behance.net/gallery/67611097/TankClarity-Web-Mobile) | The public project description treats tank level as a task for both web and mobile. Keep tank selection and its source record available on both. |
-| [Pinterest illustration guidance](https://guide.pinterest.com/design/how-to-use-fire-extinguisher-drawing/) | Use each gauge for a single measurement and show its label. |
-
-Evergreen text `#182a22` measures 15.07:1 on white. Secondary text `#4d6055` measures 6.07:1 on `#f2f4ee`. White text on green `#176344` measures 7.23:1. Evergreen rail text `#172f26` measures 10.09:1 on the apricot selection `#f3d4ae`.
-
-## Maps and document return
-
-Street maps start flat and use OpenFreeMap Liberty. Terrain requests real elevation on demand and tilts the view to show relief. If elevation fails, the map returns to Street and shows an explanation. The selected station and delivery trail retain their own pins and the street fallback. [MapLibre terrain example](https://maplibre.org/maplibre-gl-js/docs/examples/3d-terrain/)
-
-The document library, delivery checks, shift evidence and account ledgers open records in the workspace. Back and Close dismiss the preview. PDF downloads use the existing report generator and the same authorized record. Evidence previews are fetched on demand with private, no-store responses.
-
-## Paper and charcoal workspace
-
-`src/app/workspace-appearance.css` defines signed-in colors for the shell and workflow dialogs. Light mode uses the original paper palette and dark mode uses the original neutral charcoal palette. Navigation is monochrome in both themes. Operational statuses retain their own colors. Petrol blue, Diesel slate and High Octane violet carry across tank fills, stock levels and sales. Primary actions use dark surfaces in light mode and light surfaces in dark mode.
-
-The default overview puts stock and the latest reconciliation on the left, with sales and receiving stacked on the right. Phones and customized layouts follow the panel reading order. Desktop receiving adapts to the available panel width. Route details keep the compact tanker photo and label unavailable ETA data.
-
-The PumpShield mark pairs a dispenser silhouette with a shield-shaped base. It uses the same geometry on the sign-in screen, the sidebar, the browser tab and the installed app. Clear space and a single foreground color keep the small mark readable. [OpenAI design guidelines](https://openai.com/brand/)
-
-The shift action and receiving queue share a row on wide screens. On phones the queue sits below the shift action, with the whole row available to tap. The sales chart names the quantity it plots, opens on the latest recorded period and exposes the underlying shifts. Operators can tap a bar, use Left or Right to move by period, or use Home and End to reach the first and last readings. The chart uses the existing Astryx menu for selecting a day within a week. [Apple chart guidance](https://developer.apple.com/design/human-interface-guidelines/charting-data) · [Meta Astryx](https://github.com/meta/astryx) · [Vercel Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines)
-
-Deliveries display the time of the recorded stage, with a labelled creation-time fallback. Stock and shift detail compare expected and measured values with signed variance. Closing still requires the existing evidence and confirmation. Credit uses a comparison list and sums unused credit per account. Hiding amounts also hides utilization. The document register groups reference, source and date. Settings places the audit history after the controls people use to manage the station.
+Keep module layout near the responsible component, including the [task styles](../src/app/flows.css), [record styles](../src/app/records.css) and [overview](../src/app/station-overview.css). Update screenshot evidence after changing layout. The older design reviews and files under review/ are historical evidence.

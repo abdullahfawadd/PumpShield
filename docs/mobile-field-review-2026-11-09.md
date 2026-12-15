@@ -1,5 +1,7 @@
 # Mobile field workflows and verification — 9 November 2026
 
+> Historical record. This dated report preserves the observations and limitations of its original review. For the December branch, use the [workspace guide](workspace-design-refresh.md) and [verification record](../artifacts/pumpshield-evolution/ACCEPTANCE_SCORECARD.md).
+
 This release replaces the login wordmark with an original glass P/drop mark, adopts Phosphor's consistent icons and clarifies the parchi, driver-link, station-pin and offline workflows. Existing accounting and approval gates remain authoritative.
 
 ## Workflow review

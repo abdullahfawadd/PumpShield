@@ -1,0 +1,152 @@
+/* The same compact ledger fits a narrow field dialog and desktop review. */
+.flow-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 1px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.flow-figures > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 14px;
+  background: var(--surface);
+}
+
+.flow-figures dt,
+.shift-register-cutoff,
+.delivery-progress li time {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  font-weight: 450;
+}
+
+.flow-figures dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cash-comparison > div:last-child {
+  box-shadow: inset 0 3px var(--primary);
+}
+
+.baseline-preview h3,
+.detail-stack section:has(> .flow-figures) > h3 {
+  margin-bottom: 10px;
+}
+
+.delivery-progress li:has(time) {
+  align-items: flex-start;
+}
+
+.delivery-progress li time {
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  margin-top: 3px;
+}
+
+.variance-label {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.evidence-completion progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--primary);
+}
+
+.dialog-content .parchi-flow {
+  padding-top: 0;
+}
+
+.dialog-content .parchi-flow .parchi-explainer {
+  color: var(--primary);
+  padding-block: 8px 16px;
+}
+
+.parchi-flow .parchi-explainer h3,
+.parchi-flow .matched-vehicle,
+.parchi-flow .matched-vehicle h3,
+.parchi-flow .matched-vehicle p {
+  color: var(--text);
+}
+
+.parchi-flow .matched-vehicle,
+.parchi-flow .parchi-assurance {
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  border-color: var(--border);
+  overflow-wrap: anywhere;
+}
+
+.parchi-flow .matched-vehicle {
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.parchi-flow .matched-truck {
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.parchi-flow .matched-vehicle small,
+.parchi-flow .parchi-assurance p,
+.parchi-flow .parchi-explainer .pass-help p {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  letter-spacing: normal;
+}
+
+.fill-entry {
+  padding-top: 16px;
+}
+
+@media (max-width: 480px) {
+  .dialog-content .account-detail-heading,
+  .dialog-content .reading-heading,
+  .parchi-flow .pass-manual {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .dialog-content .delivery-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+  }
+
+  .dialog-content .flow-figures > div {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .dialog-content .flow-figures dd {
+    text-align: right;
+  }
+}
+
+.manifest-section .proof-method {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.manifest-section .proof-method[hidden],
+.parchi-flow .fill-entry[hidden] {
+  display: none;
+}

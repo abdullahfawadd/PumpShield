@@ -1,0 +1,3 @@
+# Iteration 1 • approved design brief
+
+Give the Owner a legible station context, task hierarchy and comparable quantities. Bring Munshi directly to field actions. Replace green authentication and inconsistent module chrome with a graphite, white and signal blue system shared with portal dialogs. Keep the existing URL allowlist, native controls, privacy and role guards. Use a single forecourt composition and matching pump symbol. Put form first at 320 px. Show measured data separately from capacity and record updates. Preserve unknown and over-capacity values. Test calculations, both roles and both themes, keyboard and navigation, eight widths and isolated SQL suites. Compare actual captures against the audit and rework visible faults.

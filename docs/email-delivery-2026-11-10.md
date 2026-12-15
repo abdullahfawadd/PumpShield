@@ -1,5 +1,7 @@
 # PumpShield account emails — 10 November 2026
 
+> Historical record. This dated report preserves the observations and limitations of its original review. For the December branch, use the [workspace guide](workspace-design-refresh.md) and [verification record](../artifacts/pumpshield-evolution/ACCEPTANCE_SCORECARD.md). The redesign did not change hosted SMTP settings.
+
 ## Result
 
 Resend CLI login was verified using its secure local credential storage. The account currently has **no verified sending domains**. The chat-pasted API key was not used, saved in the project, printed, or committed. The user confirmed revocation and CLI login.

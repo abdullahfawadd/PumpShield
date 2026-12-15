@@ -1,4 +1,5 @@
 "use client";
+import { StationDiagram } from "./station-diagram";
 import { Brand } from "./brand";
 import { Button } from "./ui/button";
 import { OfflineDraftForm } from "./offline-draft-form";
@@ -46,6 +47,8 @@ export function OfflineTerminal({
     syncNow,
     lock,
   } = useOfflineTerminal();
+  const pending = drafts.filter((d) => d.state === "pending").length;
+  const review = drafts.filter((d) => d.state === "review").length;
   return (
     <main id="main" className="offline-page" data-workspace-theme={appearance}>
       <header className="offline-topbar">
@@ -74,6 +77,7 @@ export function OfflineTerminal({
             )}
           </div>
           <span
+            role="status"
             className={`connectivity-pill ${online ? "online" : "offline"}`}
           >
             <i />
@@ -111,7 +115,7 @@ export function OfflineTerminal({
             {error}
           </p>
         )}
-        {note && (
+        {note && !(recoveryOnly && !meta) && (
           <p role="status" className="offline-status">
             {note}
           </p>
@@ -119,9 +123,11 @@ export function OfflineTerminal({
         {!ready ? (
           <p role="status">Checking this device…</p>
         ) : recoveryOnly && !meta ? (
-          <p role="status">
-            There are no previous device drafts on this browser.
-          </p>
+          <div className="draft-empty" role="status">
+            <StationDiagram kind="device" />
+            <h2>No previous drafts on this device</h2>
+            <p>Use the browser where you saved the draft to recover it.</p>
+          </div>
         ) : !unlocked ? (
           <section className="vault-card">
             <span className="vault-symbol">
@@ -262,26 +268,31 @@ export function OfflineTerminal({
                       <span className="eyebrow">THIS DEVICE</span>
                       <h2>Submission queue</h2>
                     </div>
-                    <span>
-                      {drafts.filter((d) => d.state !== "posted").length}{" "}
-                      pending
+                    <span role="status">
+                      {pending} pending{review > 0 && ` · ${review} for review`}
                     </span>
                   </div>
                   <Button
                     className="full-width"
-                    disabled={
-                      !online ||
-                      syncing ||
-                      !drafts.some((d) => d.state === "pending")
-                    }
+                    disabled={!online || syncing || !pending}
                     onClick={syncNow}
                   >
                     <RefreshCw size={16} className={syncing ? "spin" : ""} />
-                    {syncing ? "Verifying & posting…" : "Sync pending records"}
+                    {syncing
+                      ? "Verifying & posting…"
+                      : !online
+                        ? "Reconnect to sync"
+                        : "Sync pending records"}
                   </Button>
+                  {review > 0 && (
+                    <p className="queue-guidance">
+                      Check the reason on each flagged draft. Use Recheck online
+                      to retry it separately.
+                    </p>
+                  )}
                   {!drafts.length ? (
                     <div className="offline-queue-empty">
-                      <Check size={27} />
+                      <StationDiagram kind="device" />
                       <h3>Nothing waiting.</h3>
                       <p>
                         Saved field drafts appear here. No private server pages
@@ -329,6 +340,7 @@ export function OfflineTerminal({
                               <button
                                 type="button"
                                 disabled={!online || syncing}
+                                aria-label={`Recheck online · ${d.title} · ${date(d.captured_at)} PKT`}
                                 onClick={() => void retryDraft(d)}
                               >
                                 Recheck online
@@ -337,6 +349,7 @@ export function OfflineTerminal({
                             <button
                               type="button"
                               disabled={syncing}
+                              aria-label={`${d.state === "posted" ? "Remove local receipt" : "Delete unposted draft"} · ${d.title} · ${date(d.captured_at)} PKT`}
                               onClick={() => void remove(d)}
                             >
                               {d.state === "posted"

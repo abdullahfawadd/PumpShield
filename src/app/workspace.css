@@ -1,33 +1,4 @@
 /* Authoritative workspace composition. Login artwork and layout are independently owned by login.css. */
-:root {
-  --background: #f7f8fa;
-  --surface: #fff;
-  --surface-raised: #fff;
-  --text: #202724;
-  --text-secondary: #58645f;
-  --primary: #174c45;
-  --on-primary: #fff;
-  --secondary: #eef1f4;
-  --on-secondary: #34473e;
-  --border: #d7dce2;
-  --control-border: #7a8580;
-  --focus: #2463aa;
-  --success: #1f6247;
-  --success-surface: #e7f3eb;
-  --warning: #80530b;
-  --warning-surface: #fff3d6;
-  --error: #9e302f;
-  --error-surface: #fcebe8;
-  --info: #24598a;
-  --info-surface: #eaf2fc;
-  --bg: var(--background);
-  --ink: var(--text);
-  --muted: var(--text-secondary);
-  --line: var(--border);
-  --green: var(--primary);
-  --red: var(--error);
-  --lime: var(--secondary);
-}
 .brand {
   gap: 8px;
   letter-spacing: -0.7px;
@@ -45,7 +16,7 @@
   border-radius: 0;
   box-shadow: none;
   filter: none;
-  color: inherit;
+  color: var(--primary);
 }
 .brand-mark svg {
   display: block;
@@ -572,7 +543,7 @@
   color: var(--error);
 }
 .dialog-overlay {
-  background: #172b2580;
+  background: #10182780;
   backdrop-filter: blur(3px);
 }
 .dialog-content {
@@ -691,31 +662,8 @@
 .app-shell .mapping-list b {
   color: var(--text-secondary);
 }
-.app-shell .stock-visual {
-  display: block;
-  padding: 0;
-}
 .app-shell .large-cylinder {
   display: none;
-}
-.app-shell .stock-readout {
-  width: 100%;
-  padding: 0;
-}
-.app-shell .stock-readout > strong {
-  font-size: 32px;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  white-space: normal;
-}
-.app-shell .stock-readout > strong small {
-  font-size: 14px;
-}
-.app-shell .stock-readout :is(span, small, b) {
-  color: var(--text-secondary);
-}
-.app-shell .stock-readout b {
-  font-size: 13px;
 }
 .app-shell .stock-card-footer {
   font-size: 11px;
@@ -732,23 +680,6 @@
 }
 .ledger-shift-mobile {
   display: none;
-}
-.stock-level {
-  display: block;
-  width: 100%;
-  height: 12px;
-  margin: 6px 0 20px;
-  appearance: none;
-}
-.stock-level::-webkit-meter-bar {
-  background: var(--secondary);
-  border: 0;
-  height: 12px;
-  border-radius: 3px;
-}
-.stock-level::-webkit-meter-optimum-value {
-  background: var(--primary);
-  border-radius: 3px;
 }
 .ledger-shift-mobile article {
   border-top: 1px solid var(--border);
@@ -1071,9 +1002,6 @@
   }
   .app-shell .stats-grid.three {
     grid-template-columns: 1fr;
-  }
-  .app-shell .stock-readout > strong {
-    font-size: 30px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

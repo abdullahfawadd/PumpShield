@@ -2,12 +2,14 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import type { ReportData } from "@/lib/report-pdf";
-import { Download } from "./icons";
+import { reportTime } from "@/lib/report-time";
+import { Download, ArrowUpRight } from "./icons";
 import { Button } from "./ui/button";
 import { Dialog } from "./ui/dialog";
 
 type PreviewState =
-  | { kind: "loading" | "error" }
+  | { kind: "loading" }
+  | { kind: "error"; message?: string }
   | { kind: "photo"; src: string }
   | { kind: "report"; data: ReportData };
 
@@ -100,7 +102,19 @@ function RecordPreview({
           cache: "no-store",
           signal: request.signal,
         });
-        if (!response.ok) throw new Error("Preview request failed");
+        if (!response.ok) {
+          if (!request.signal.aborted)
+            setState({
+              kind: "error",
+              message:
+                response.status === 413
+                  ? "This ledger needs a date-bounded export. Contact the station administrator."
+                  : response.status === 404 || response.status === 403
+                    ? "This record is unavailable. Check your station and account access."
+                    : undefined,
+            });
+          return;
+        }
         if (photo) {
           const image = await response.blob();
           if (!image.type.startsWith("image/"))
@@ -134,7 +148,8 @@ function RecordPreview({
     return (
       <div className="record-preview-message">
         <p role="status">
-          Preview unavailable. Check your connection and try again.
+          {state.message ??
+            "Preview unavailable. Check your connection and try again."}
         </p>
         <Button
           variant="secondary"
@@ -174,7 +189,15 @@ function RecordPreview({
   return (
     <>
       <div className="record-preview-actions">
-        <span>{data.reference}</span>
+        <span>Ref. {data.reference}</span>
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="button button-secondary"
+        >
+          Open PDF to print <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
         <a
           href={`${href}?format=download`}
           download
@@ -191,9 +214,11 @@ function RecordPreview({
         )}
         <header>
           <h3>{data.station}</h3>
-          <p>
-            {data.location} · {data.issued}
-          </p>
+          <p>{data.location}</p>
+          <p>Source record · {data.issued} PKT</p>
+          {data.generatedAt && (
+            <p>Preview generated · {reportTime(data.generatedAt)} PKT</p>
+          )}
         </header>
         <dl className="record-preview-rows">
           {data.rows.filter((row) => !traceLabel(row.label)).map(renderRow)}

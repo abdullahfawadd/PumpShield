@@ -1,0 +1,3 @@
+# V4 • contrast and device status
+
+Browser evidence • six audited views failed on setup numerals or dark route text. Contact sheets also show an unlabeled green sync dot, cropped operations filter, olive shift forms, oversized QR illustration margins and transient loading states. Draft • force neutral overrides globally. Critique • overrides can erase warnings or provider attribution. Approved • replace the offending colors in their owning rules, retain text status at 320px, reflow controls, review all eight sizes, and wait for settled documents and work lists. Capture secondary routes and both themes with synthetic credentials. No remote posting or changes to access checks.

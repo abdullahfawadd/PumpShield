@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { browserDb } from "@/lib/supabase/client";
@@ -40,29 +41,44 @@ export default function Password() {
     }
   }
   return (
-    <main
-      id="main"
-      className="standalone auth-reset"
-      data-workspace-theme={appearance}
-    >
-      <Brand />
-      <h1>Choose a new password</h1>
-      <p>Use at least {PASSWORD_MIN_LENGTH} characters.</p>
-      <form method="post" className="form-stack" onSubmit={submit}>
-        <label>
-          New password
-          <input
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={PASSWORD_MIN_LENGTH}
-            maxLength={256}
-            required
-          />
-        </label>
-        <p role="alert">{message}</p>
-        <Button disabled={busy || !ready}>Update password</Button>
-      </form>
+    <main id="main" className="station-auth" data-workspace-theme={appearance}>
+      <section className="station-auth-panel">
+        <header>
+          <Brand />
+        </header>
+        <div className="station-auth-content">
+          <h1>Choose a new password</h1>
+          <p className="station-auth-intro">
+            Use at least {PASSWORD_MIN_LENGTH} characters.
+          </p>
+          <form method="post" className="station-auth-form" onSubmit={submit}>
+            <label>
+              New password
+              <input
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                minLength={PASSWORD_MIN_LENGTH}
+                maxLength={256}
+                required
+              />
+            </label>
+            <p role="alert">{message}</p>
+            <Button className="station-auth-submit" disabled={busy || !ready}>
+              {busy ? "Updating…" : "Update password"}
+            </Button>
+          </form>
+        </div>
+      </section>
+      <aside className="station-auth-forecourt" aria-hidden="true">
+        <Image
+          src="/brand/forecourt-model.webp"
+          alt=""
+          fill
+          loading="eager"
+          unoptimized
+        />
+      </aside>
     </main>
   );
 }

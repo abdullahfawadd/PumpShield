@@ -1,6 +1,8 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState } from "react";
+import { TankSection } from "./tank-section";
+import { stockLevel } from "@/lib/stock-level";
 import { fuelGradeName } from "@/lib/fuel-grades";
 import { getLatestTankReconciliation } from "@/lib/overview-model";
 import type { Nozzle, Shift, Tank } from "@/lib/types";
@@ -63,13 +65,68 @@ export function OverviewStock({
       aria-labelledby="overview-stock-title"
     >
       <div className="station-panel-heading">
-        <h2 id="overview-stock-title">Tank stock</h2>
+        <h2 id="overview-stock-title">Recorded stock</h2>
         <button className="station-text-action" onClick={() => onStock()}>
           View stock <ArrowRight size={16} aria-hidden="true" />
         </button>
       </div>
       {tank ? (
         <>
+          <div className="station-inventory-total">
+            <div>
+              <strong>{litres(stock)}</strong>
+              <span>Of {litres(capacity)} capacity</span>
+            </div>
+            <div>
+              <strong>{litres(free)}</strong>
+              <span>Free capacity</span>
+            </div>
+          </div>
+
+          <div
+            className="overview-stock station-tank-list"
+            role="group"
+            aria-label="Inspect a tank"
+          >
+            <div
+              className="tank-vessel-picker"
+              data-count={Math.min(3, tanks.length)}
+            >
+              {tanks.map((item) => {
+                const full = stockLevel(item.stock, item.capacity)?.percent;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`tank-vessel-option grade-${String(item.grade).toLowerCase()}`}
+                    data-grade={item.grade}
+                    aria-pressed={item.id === tank.id}
+                    aria-controls={detailId}
+                    onClick={() => setSelected(item.id)}
+                  >
+                    <span className="overview-tank-identity">
+                      <strong>{fuelGradeName(item.grade)}</strong>
+                      {tanks.some(
+                        (candidate) =>
+                          candidate.id !== item.id &&
+                          candidate.grade === item.grade,
+                      ) && <small>{distinctName(item)}</small>}
+                    </span>
+                    <TankSection tank={item} />
+                    <span className="overview-tank-reading">
+                      <strong>{litres(item.stock)}</strong>
+                      <small>of {litres(item.capacity)}</small>
+                      <small>
+                        {full == null
+                          ? "Level unavailable"
+                          : `${number(full, 1)}% full`}
+                      </small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <section
             className="station-reconciliation"
             id={detailId}
@@ -98,6 +155,29 @@ export function OverviewStock({
             </div>
             {latest && reading ? (
               <>
+                {Number.isFinite(reading.expected) &&
+                  Number.isFinite(reading.actual) &&
+                  reading.expected >= 0 &&
+                  reading.actual >= 0 &&
+                  Math.max(reading.actual, reading.expected) > 0 && (
+                    <div className="reading-comparison" aria-hidden="true">
+                      {[reading.expected, reading.actual].map((amount, i) => (
+                        <div key={i}>
+                          <span>{i === 0 ? "Expected" : "Measured"}</span>
+                          <span>
+                            <i
+                              style={{
+                                width:
+                                  (100 * amount) /
+                                    Math.max(reading.expected, reading.actual) +
+                                  "%",
+                              }}
+                            />
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 <div
                   className="station-variance"
                   data-difference={variance != null && variance !== 0}
@@ -138,82 +218,6 @@ export function OverviewStock({
             )}
           </section>
 
-          <div className="station-inventory-total">
-            <div>
-              <strong>{litres(stock)}</strong>
-              <span>Of {litres(capacity)} capacity</span>
-            </div>
-            <div>
-              <strong>{litres(free)}</strong>
-              <span>Free capacity</span>
-            </div>
-          </div>
-
-          <div
-            className="overview-stock station-tank-list"
-            role="group"
-            aria-label="Inspect a tank"
-          >
-            <div
-              className="tank-vessel-picker"
-              data-count={Math.min(3, tanks.length)}
-            >
-              {tanks.map((item) => {
-                const full =
-                  Number.isFinite(item.stock) &&
-                  item.stock >= 0 &&
-                  Number.isFinite(item.capacity) &&
-                  item.capacity > 0
-                    ? (item.stock / item.capacity) * 100
-                    : null;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`tank-vessel-option grade-${String(item.grade).toLowerCase()}`}
-                    data-grade={item.grade}
-                    aria-pressed={item.id === tank.id}
-                    aria-controls={detailId}
-                    onClick={() => setSelected(item.id)}
-                  >
-                    <span className="overview-tank-identity">
-                      <strong>{fuelGradeName(item.grade)}</strong>
-                      {tanks.some(
-                        (candidate) =>
-                          candidate.id !== item.id &&
-                          candidate.grade === item.grade,
-                      ) && <small>{distinctName(item)}</small>}
-                    </span>
-                    <span className="tank-vessel-graphic" aria-hidden="true">
-                      <span className="tank-vessel-cap" />
-                      <span className="tank-vessel-shell">
-                        {full != null && (
-                          <span
-                            className="tank-vessel-liquid"
-                            style={
-                              {
-                                "--tank-fill": `${Math.min(100, full)}%`,
-                              } as CSSProperties
-                            }
-                          />
-                        )}
-                      </span>
-                      <span className="tank-vessel-scale" />
-                    </span>
-                    <span className="overview-tank-reading">
-                      <strong>{litres(item.stock)}</strong>
-                      <small>Of {litres(item.capacity)}</small>
-                      <small>
-                        {full == null
-                          ? "Level unavailable"
-                          : `${number(full, 1)}% full`}
-                      </small>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
           <div className="station-inventory-context">
             <span>
               {tankRunway == null

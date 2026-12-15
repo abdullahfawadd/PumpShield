@@ -140,7 +140,7 @@ function useFieldQueue(identity: DeviceIdentity, initial?: Session) {
       );
       if (!isSameIdentity(next, identity))
         throw new FieldError("Sign in again to sync your records.", 401);
-      setOnline(true);
+      setOnline(navigator.onLine);
       const device = await prepareWorkspaceDevice(next, requestSignal);
       requestSignal.throwIfAborted();
       session.current = { device, context: device.context };
@@ -209,7 +209,7 @@ function useFieldQueue(identity: DeviceIdentity, initial?: Session) {
               await postOfflineDraft(draft, requestSignal);
               await deleteWorkspaceDraft(device, draft.id, signal);
               updated = true;
-              setOnline(true);
+              setOnline(navigator.onLine);
               setProblem("");
             } catch (error) {
               signal.throwIfAborted();
@@ -632,6 +632,9 @@ export function WorkspaceSyncStatus({
       >
         <span className={`sync-indicator ${tone}`} />
         <span className="workspace-sync-label">{label}</span>
+        {tone === "ready" && (
+          <span className="workspace-sync-short">Ready</span>
+        )}
         <ChevronDown
           className="workspace-sync-chevron"
           size={12}

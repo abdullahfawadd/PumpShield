@@ -1,0 +1,175 @@
+.document-centre .record-filter,
+.document-centre .record-filter label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.document-centre .record-filter {
+  margin-top: 10px;
+}
+.document-centre .record-filter input {
+  width: auto;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--text);
+  background-color: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+.document-centre .record-filter button {
+  color: var(--primary);
+  min-height: 44px;
+}
+.document-centre .record-filter .workflow-result-count {
+  margin-inline-start: auto;
+}
+.app-shell .document-centre .ops-footnote {
+  margin: 8px 0 16px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.app-shell .document-centre .document-list .document-icon {
+  background: var(--secondary);
+  color: var(--primary);
+}
+.app-shell .document-centre .document-date {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .document-centre .document-date time {
+  display: block;
+  color: var(--text);
+  white-space: normal;
+}
+.ops-history li {
+  position: relative;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+.ops-history li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ops-history li:not(:last-child)::before {
+  position: absolute;
+  content: "";
+  top: 13px;
+  bottom: -5px;
+  inset-inline-start: 4px;
+  width: 1px;
+  background: var(--border);
+}
+.ops-history li .ops-history-dot {
+  height: 9px;
+  width: 9px;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+}
+.ops-history li:last-child .ops-history-dot {
+  background: var(--primary);
+}
+.ops-history li strong,
+.ops-history li p {
+  font-size: 14px;
+  text-transform: none;
+}
+.ops-history li > div > span:not(.ops-history-dot) {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.ops-cancel summary,
+.ops-action-note summary,
+.tracking-signal-more summary,
+.tracking-experience > button.text-link,
+.queue-record-actions button {
+  min-height: 44px;
+  padding-block: 12px;
+}
+.ops-transition .fine-print,
+.offline-queue .queue-guidance {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.offline-queue .queue-guidance {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.offline-queue .offline-card-heading,
+.tracking-experience .tracking-title {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.driver-card-modern,
+.tracking-share,
+.offline-queue li,
+.offline-workspace-strip > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tracking-experience :is(.tracking-share, .tracking-state, .map-location-tabs) {
+  background: var(--secondary);
+  color: var(--text);
+  border-color: var(--border);
+}
+.tracking-experience .tracking-state {
+  font-size: 13px;
+  white-space: normal;
+}
+.tracking-experience .tracking-state i {
+  background: currentColor;
+}
+.tracking-experience .tracking-state.stale {
+  background: var(--warning-surface);
+  color: var(--warning);
+}
+.tracking-experience
+  :is(.tracking-share > p, .tracking-provenance, .map-location-tabs button) {
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+.tracking-experience .map-location-tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--primary);
+}
+.tracking-experience .tracking-share .button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.driver-card-modern .button,
+.offline-kind-tabs button {
+  min-height: 48px;
+  white-space: normal;
+}
+@media (max-width: 560px) {
+  .app-shell .document-centre .document-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .document-centre .record-filter label {
+    display: grid;
+    width: 100%;
+    gap: 5px;
+  }
+  .document-centre .record-filter input {
+    font-size: 16px;
+    width: 100%;
+    min-width: 0;
+  }
+  .app-shell .document-centre .document-list .document-open > span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .queue-record-actions {
+    flex-wrap: wrap;
+  }
+}

@@ -134,7 +134,7 @@ const label = (v: string) =>
     in_progress: "In progress",
     completed: "Completed",
     pending: "Pending",
-    accepted: "Accepted",
+    accepted: "Acknowledged",
     cancelled: "Cancelled",
     comment: "Note added",
   })[v] || v.replaceAll("_", " ");
@@ -450,7 +450,7 @@ export function StationOperations({
           value={stageFilter}
           onChange={(e) => updateFilters({ stage: e.target.value })}
         >
-          <option value="all">All statuses</option>
+          <option value="all">All except cancelled</option>
           {[...config.stages, "cancelled"].map((stage) => (
             <option key={stage} value={stage}>
               {label(stage)}
@@ -926,7 +926,7 @@ export function StationOperations({
                 )}
               </dl>
             </div>
-            <h3 className="ops-history-title">Record history</h3>
+            <h3 className="ops-history-title">Record history · PKT</h3>
             <WorkHistory
               key={`${item.id}-${item.updated_at}`}
               item={item}
@@ -1048,6 +1048,18 @@ function WorkTransition({
           </select>
         </label>
       )}
+      {action === "accepted" && (
+        <p className="fine-print">
+          You acknowledge reading this briefing. Cash, stock and shift
+          responsibility stay unchanged.
+        </p>
+      )}
+      {action === "cancelled" && (
+        <p className="fine-print">
+          Cancelling “{item.title}” closes this record permanently. Its history
+          stays under Cancelled.
+        </p>
+      )}
       {action === "received" && (
         <p className="fine-print">
           Tank stock was updated by the linked delivery. This closes the indent.
@@ -1085,7 +1097,11 @@ function WorkTransition({
         disabled={busy}
         variant={action === "cancelled" ? "destructive" : "default"}
       >
-        {busy ? "Saving…" : actionLabels[action]}
+        {busy
+          ? "Saving…"
+          : action === "cancelled"
+            ? "Confirm cancellation"
+            : actionLabels[action]}
         <ArrowRight size={15} />
       </Button>
     </form>
@@ -1140,11 +1156,20 @@ function WorkHistory({
       {error && (
         <p role="alert" className="form-error">
           {error}
-          <button onClick={() => void load()}>Retry</button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              void load(next ?? undefined);
+            }}
+          >
+            Retry
+          </button>
         </p>
       )}
       {busy && <p role="status">Loading record history…</p>}
-      {next && (
+      {next && !error && (
         <Button
           variant="ghost"
           disabled={busy}
@@ -1159,13 +1184,13 @@ function WorkHistory({
       <ol className="ops-history">
         {events.map((e) => (
           <li key={e.id}>
-            <span className="ops-history-dot" />
+            <span className="ops-history-dot" aria-hidden="true" />
             <div>
               <strong>{label(e.action)}</strong>
               <span>
                 {people.find((p) => p.id === e.actor_id)?.name ||
                   "Former team member"}{" "}
-                · {date(e.created_at)}
+                · <time dateTime={e.created_at}>{date(e.created_at)}</time>
               </span>
               {e.note && <p>{e.note}</p>}
             </div>

@@ -264,6 +264,7 @@
   font-variant-numeric: tabular-nums;
 }
 .app-shell .movement-workspace .board-card-actions {
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 5px;
   border: 0;

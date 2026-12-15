@@ -28,6 +28,7 @@ export function QrScan({ onRead }: { onRead: (token: string) => void }) {
             try {
               const token = parseVehicleCredential(result.getText());
               onReadRef.current(token);
+              setError("");
               setActive(false);
             } catch (e) {
               setError(
@@ -53,7 +54,7 @@ export function QrScan({ onRead }: { onRead: (token: string) => void }) {
       cancelled = true;
       controls?.stop();
       const stream = target?.srcObject;
-      if (stream instanceof MediaStream)
+      if (typeof MediaStream !== "undefined" && stream instanceof MediaStream)
         stream.getTracks().forEach((t) => t.stop());
     };
   }, [active]);
@@ -62,6 +63,7 @@ export function QrScan({ onRead }: { onRead: (token: string) => void }) {
       <Button
         type="button"
         variant="secondary"
+        aria-expanded={active}
         onClick={() => {
           setActive(!active);
           setError("");
@@ -72,7 +74,13 @@ export function QrScan({ onRead }: { onRead: (token: string) => void }) {
       </Button>
       {active && (
         <div className="camera-view qr-camera">
-          <video ref={video} autoPlay playsInline muted />
+          <video
+            aria-label="Vehicle fuel pass camera"
+            ref={video}
+            autoPlay
+            playsInline
+            muted
+          />
           <div className="camera-reticle" />
           <span>
             <Camera size={15} />

@@ -1,5 +1,7 @@
 # Dashboard visual assets
 
+> Historical record. This dated report preserves the observations and limitations of its original review. For the December branch, use the [workspace guide](workspace-design-refresh.md) and [verification record](../artifacts/pumpshield-evolution/ACCEPTANCE_SCORECARD.md). Superseded assets have been removed. See [current artwork](../public/brand/SOURCE.md).
+
 The current dashboard combines an original generated tanker cutout with code-native data visuals. The tanker is an illustration, not a photograph of a registered vehicle or proof of GPS position. All displayed quantities, identifiers, stages and counters come from authorized station records.
 
 ## Generated tanker

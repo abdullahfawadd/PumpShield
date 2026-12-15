@@ -1,0 +1,1903 @@
+{
+  "results": [
+    {
+      "name": "owner-deliveries-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-shifts-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-operations-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-documents-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Documents",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-settings-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station settings",
+      "js": 2532055,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-deliveries-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2873362,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-shifts-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2873362,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-operations-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2873362,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-documents-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Documents",
+      "js": 2873362,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-settings-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-deliveries-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-shifts-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-operations-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-documents-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-settings-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "issues": []
+    },
+    {
+      "name": "owner-deliveries-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-shifts-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-operations-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-documents-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-settings-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "issues": []
+    },
+    {
+      "name": "owner-deliveries-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-deliveries-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-deliveries-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-deliveries-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-deliveries-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-deliveries-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-deliveries-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-deliveries-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-deliveries-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-deliveries-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-deliveries-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-deliveries-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-shifts-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-operations-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-documents-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Documents",
+      "js": 2985791,
+      "oversized": []
+    },
+    {
+      "name": "owner-settings-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station settings",
+      "js": 2985791,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "munshi-overview-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station tasks",
+      "js": 2157789,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-deliveries-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-shifts-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-credit-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-operations-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-overview-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-deliveries-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-shifts-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-credit-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-operations-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-overview-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-deliveries-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-shifts-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-credit-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-operations-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-overview-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-deliveries-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-shifts-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-credit-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-operations-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "munshi-overview-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-overview-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station tasks",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-deliveries-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Deliveries",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-shifts-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Shifts & reconciliation",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-credit-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Digital parchi",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "munshi-operations-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station work",
+      "js": 2523556,
+      "oversized": []
+    },
+    {
+      "name": "login-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Sign in",
+      "js": 1187888,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "signup-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Create your account",
+      "js": 1187888,
+      "oversized": []
+    },
+    {
+      "name": "signin-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Sign in",
+      "js": 1187888,
+      "oversized": []
+    },
+    {
+      "name": "reset-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Reset your password",
+      "js": 1187888,
+      "oversized": []
+    },
+    {
+      "name": "signin-again-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Sign in",
+      "js": 1187888,
+      "oversized": []
+    },
+    {
+      "name": "login-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Sign in",
+      "js": 1187888,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-overview-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-stock-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-credit-1440-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-overview-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-stock-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-credit-1440-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-overview-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": [
+        "",
+        ""
+      ],
+      "issues": []
+    },
+    {
+      "name": "owner-stock-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "issues": []
+    },
+    {
+      "name": "owner-credit-320-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-overview-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": [
+        "",
+        ""
+      ],
+      "issues": []
+    },
+    {
+      "name": "owner-stock-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "issues": []
+    },
+    {
+      "name": "owner-credit-320-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": [],
+      "issues": []
+    },
+    {
+      "name": "owner-overview-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-credit-390-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-credit-390-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-credit-768-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-credit-768-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-credit-1920-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-credit-1920-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-credit-1366-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-credit-1366-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-credit-360-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-credit-360-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-credit-430-light",
+      "overflow": 0,
+      "theme": "light",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-overview-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Station overview",
+      "js": 2528102,
+      "oversized": []
+    },
+    {
+      "name": "owner-stock-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Recorded stock & prices",
+      "js": 2528102,
+      "oversized": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "owner-credit-430-dark",
+      "overflow": 0,
+      "theme": "dark",
+      "heading": "Corporate credit",
+      "js": 2528102,
+      "oversized": []
+    }
+  ],
+  "errors": []
+}

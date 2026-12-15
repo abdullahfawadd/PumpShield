@@ -1,0 +1,3 @@
+# V5 • secondary screens and evidence
+
+The empty recovery page incorrectly offers setup instructions. Its dark text and the invalid-link heading failed contrast checks. Draft • paste illustrations across all headings. Critique • this would obscure operational values and displace primary actions. Approved • use the device in empty and recovery states, a tanker for driver consent, a dispenser in setup, a nozzle detail at evidence capture and actual quantity comparisons next to reconciliation. Keep all readings textual, display the same scale from zero, never invent missing values. Recheck direct routes, dialogs and all roles. Keep test credentials isolated. Save incremental results for recovery from browser timeouts.

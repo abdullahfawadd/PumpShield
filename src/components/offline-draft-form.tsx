@@ -32,6 +32,11 @@ export function OfflineDraftForm({
   const [confirmedSeals, setConfirmedSeals] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  function markDirty(value: boolean) {
+    setDirty(value);
+    onDirty?.(value);
+  }
   const [encodingPhotos, setEncodingPhotos] = useState(0);
   const [formKey, setFormKey] = useState(0);
   const [pos, setPos] = useState(0);
@@ -56,7 +61,7 @@ export function OfflineDraftForm({
     try {
       const image = await storeCapture(capture);
       setPhotos((old) => ({ ...old, [name]: image }));
-      onDirty?.(true);
+      markDirty(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not keep the photo");
     } finally {
@@ -79,11 +84,16 @@ export function OfflineDraftForm({
     </div>
   );
   function changeKind(next: DraftKind) {
+    if (next === kind || busy || encodingPhotos) return;
     if (
-      Object.keys(photos).length &&
-      !confirm("Changing the form clears its unsaved photos. Continue?")
+      dirty &&
+      !confirm(
+        "Discard this form’s unsaved readings and photos? Saved drafts will stay on this device.",
+      )
     )
       return;
+    markDirty(false);
+    setConfirmedSeals("");
     setKind(next);
     setPos(0);
     setPhotos({});
@@ -119,6 +129,7 @@ export function OfflineDraftForm({
               type="button"
               key={id}
               aria-pressed={kind === id}
+              disabled={busy || encodingPhotos > 0}
               onClick={() => changeKind(id)}
             >
               {label}
@@ -134,9 +145,17 @@ export function OfflineDraftForm({
       ) : (
         <form
           key={formKey}
-          onInput={() => onDirty?.(true)}
+          onInput={(e) => {
+            if (
+              e.target instanceof HTMLSelectElement &&
+              e.target.name === "delivery"
+            )
+              return;
+            markDirty(true);
+          }}
           onSubmit={async (e) => {
             e.preventDefault();
+            if (busy || encodingPhotos > 0) return;
             setBusy(true);
             setError("");
             const form = e.currentTarget;
@@ -237,11 +256,12 @@ export function OfflineDraftForm({
                 state: "pending",
               });
               setPhotos({});
+              setConfirmedSeals("");
               setToken("");
               setPos(0);
               setFormKey((k) => k + 1);
               form.reset();
-              onDirty?.(false);
+              markDirty(false);
             } catch (e) {
               setError(
                 e instanceof Error ? e.message : "Unable to save the draft",
@@ -267,7 +287,7 @@ export function OfflineDraftForm({
               <QrScan
                 onRead={(value) => {
                   setToken(value);
-                  onDirty?.(true);
+                  markDirty(true);
                 }}
               />
               <label>
@@ -299,6 +319,7 @@ export function OfflineDraftForm({
                 <input
                   name="liters"
                   type="number"
+                  inputMode="decimal"
                   min="0.01"
                   max="10000"
                   step=".01"
@@ -313,9 +334,21 @@ export function OfflineDraftForm({
               <label>
                 Dispatched delivery
                 <select
+                  name="delivery"
                   value={deliveryId}
+                  disabled={busy || encodingPhotos > 0}
                   onChange={(e) => {
+                    if (
+                      dirty &&
+                      !confirm(
+                        `Discard unsaved readings and photos for ${selectedDelivery?.reference ?? "this delivery"}? Saved drafts will stay on the device.`,
+                      )
+                    )
+                      return;
                     setDeliveryId(e.target.value);
+                    setFormKey((k) => k + 1);
+                    setError("");
+                    markDirty(false);
                     setConfirmedSeals("");
                     setPhotos({});
                   }}
@@ -384,6 +417,7 @@ export function OfflineDraftForm({
                           <input
                             name={`dip_${i}`}
                             type="number"
+                            inputMode="decimal"
                             min="0"
                             max="20000"
                             step=".1"
@@ -426,6 +460,7 @@ export function OfflineDraftForm({
                     <input
                       name={`closing_${n.id}`}
                       type="number"
+                      inputMode="decimal"
                       min={n.totalizer}
                       step=".01"
                       required
@@ -436,6 +471,7 @@ export function OfflineDraftForm({
                     <input
                       name={`testing_${n.id}`}
                       type="number"
+                      inputMode="decimal"
                       min="0"
                       step=".01"
                       defaultValue="0"
@@ -455,6 +491,7 @@ export function OfflineDraftForm({
                     <input
                       name={`tank_${t.id}`}
                       type="number"
+                      inputMode="decimal"
                       min="0"
                       max="20000"
                       step=".1"
@@ -470,6 +507,7 @@ export function OfflineDraftForm({
                   <input
                     name="cash"
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step=".01"
                     required
@@ -480,6 +518,7 @@ export function OfflineDraftForm({
                   <input
                     name="pos"
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step=".01"
                     required

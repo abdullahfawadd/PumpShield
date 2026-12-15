@@ -133,20 +133,30 @@ export function DispatchManifestFields() {
         </Button>
       </div>
       <input type="hidden" name="dispatch_dip_type" value={mode} />
-      {mode === "PROOF_DIP_MM" ? (
+      <fieldset
+        className="proof-method"
+        hidden={mode !== "PROOF_DIP_MM"}
+        disabled={mode !== "PROOF_DIP_MM"}
+      >
         <Field
           label="Gantry proof dip (mm)"
           name="gantry_proof_dip_mm"
           type="number"
           min={0}
         />
-      ) : (
+      </fieldset>
+      <fieldset
+        className="proof-method"
+        hidden={mode !== "DEPOT_SLIP_PHOTO"}
+        disabled={mode !== "DEPOT_SLIP_PHOTO"}
+      >
         <ProofFile
           name="depot"
           label="Depot dip slip · PDF or photo"
           required
         />
-      )}
+      </fieldset>
+      <h3>Seal records</h3>
       <div className="form-grid">
         <Field
           label="Top manhole seal serials"
@@ -166,6 +176,7 @@ export function DispatchManifestFields() {
         label="Dispatch seal photo · optional"
         photoOnly
       />
+      <h3>Driver details</h3>
       <div className="form-grid">
         <Field
           label="Driver name · optional"

@@ -1,5 +1,7 @@
 # PumpShield design and workflow review — 8 November 2026
 
+> Historical record. This dated report preserves the observations and limitations of its original review. For the December branch, use the [workspace guide](workspace-design-refresh.md) and [verification record](../artifacts/pumpshield-evolution/ACCEPTANCE_SCORECARD.md).
+
 This is a heuristic design review plus browser, API and database verification. It is not a study with petrol-station staff, WCAG certification, or a guarantee that a client station has completed operational acceptance.
 
 ## 1. Reference and login — healthy in tested sizes

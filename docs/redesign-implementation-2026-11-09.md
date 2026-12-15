@@ -1,5 +1,7 @@
 # PumpShield redesign implementation and verification
 
+> Historical record. This dated report preserves the observations and limitations of its original review. For the December branch, use the [workspace guide](workspace-design-refresh.md) and [verification record](../artifacts/pumpshield-evolution/ACCEPTANCE_SCORECARD.md).
+
 This report describes local implementation on `codex/petroleum-ledger-redesign`, based on audit commit `fa0c03254930ad9f41859eb2e189dd889f51f3ce`. The original audit and concepts are preserved under `artifacts/pumpshield-audit`. They are discovery evidence, not the current interface. This branch has not been pushed or deployed, and no hosted migration or Auth configuration was changed during implementation.
 
 ## Delivered interface

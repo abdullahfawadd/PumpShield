@@ -1,20 +1,4 @@
 .station-auth {
-  --auth-paper: #f7f8f4;
-  --auth-ink: #14251f;
-  --auth-muted: #465a51;
-  --auth-accent: #185a46;
-  --auth-control: #82928a;
-  --auth-surface: #fff;
-  --auth-on-accent: #fff;
-  display: grid;
-  grid-template-columns: minmax(370px, 0.9fr) minmax(0, 1.1fr);
-  min-height: 100svh;
-  padding: clamp(10px, 2vw, 26px);
-  gap: 0;
-  background: var(--auth-paper);
-  color: var(--auth-ink);
-}
-.station-auth[data-workspace-theme="dark"] {
   --auth-paper: var(--background);
   --auth-ink: var(--text);
   --auth-muted: var(--text-secondary);
@@ -22,6 +6,13 @@
   --auth-control: var(--control-border);
   --auth-surface: var(--surface);
   --auth-on-accent: var(--on-primary);
+  display: grid;
+  grid-template-columns: minmax(370px, 0.9fr) minmax(0, 1.1fr);
+  min-height: 100svh;
+  padding: clamp(10px, 2vw, 26px);
+  gap: 0;
+  background: var(--auth-paper);
+  color: var(--auth-ink);
 }
 .station-auth-panel > header {
   display: flex;
@@ -66,9 +57,9 @@
 .station-auth-content h1 {
   margin: 0;
   font-weight: 620;
-  font-size: clamp(37px, 4.3vw, 62px);
+  font-size: clamp(32px, 3.2vw, 46px);
   line-height: 1;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.045em;
   color: var(--auth-ink);
 }
 .station-auth-intro {
@@ -169,11 +160,11 @@
   min-height: 440px;
   overflow: hidden;
   border-radius: 13px;
-  background: #15362e;
+  background: #06102a;
 }
 .station-auth-forecourt img {
-  object-fit: cover;
-  object-position: center 63%;
+  object-fit: contain;
+  object-position: center;
 }
 
 @media (max-width: 680px) {
@@ -196,10 +187,29 @@
   .station-auth-forecourt {
     width: min(100%, 440px);
     min-height: 0;
-    aspect-ratio: 2.1;
+    aspect-ratio: 1.85;
     margin-inline: auto;
   }
   .station-auth-forecourt img {
-    object-position: center 69%;
+    object-fit: cover;
+    object-position: center 63%;
   }
+}
+
+.station-auth-forecourt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 55px 18px #06102a;
+  pointer-events: none;
+}
+@media (max-width: 680px) {
+  .station-auth-forecourt::before {
+    box-shadow: none;
+  }
+}
+.station-auth-content h1:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
 }

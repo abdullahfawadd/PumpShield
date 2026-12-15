@@ -1,7 +1,8 @@
 import { createReport, type ReportData } from "@/lib/report-pdf";
 import { serverDb } from "@/lib/supabase/server";
 import { z } from "zod";
-import { date, number } from "@/lib/utils";
+import { reportTime } from "@/lib/report-time";
+import { number } from "@/lib/utils";
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ kind: string; id: string }> },
@@ -32,7 +33,9 @@ export async function GET(
     .select("name,omc,city")
     .eq("id", record.station_id)
     .single();
+  const generatedAt = new Date().toISOString();
   const report: ReportData = {
+    generatedAt,
     title:
       kind === "claim"
         ? "Delivery shortage claim"
@@ -44,9 +47,7 @@ export async function GET(
     recordId: id,
     station: station?.name || "Station",
     location: `${station?.city || ""} / ${station?.omc || ""}`,
-    issued: record.created_at
-      ? date(record.created_at)
-      : date(new Date().toISOString()),
+    issued: reportTime(record.created_at),
     sample: (station?.name || "").includes("Sample"),
     rows: [],
     total: { label: "Amount", value: "" },
@@ -85,7 +86,7 @@ export async function GET(
       {
         label: "Owner approval (PKT)",
         value: record.approved_at
-          ? date(record.approved_at)
+          ? reportTime(record.approved_at)
           : "Approval timestamp unavailable",
       },
       {
@@ -135,7 +136,7 @@ export async function GET(
       },
       {
         label: "Statement generated (PKT)",
-        value: date(new Date().toISOString()),
+        value: reportTime(generatedAt),
       },
     ];
     // Paginate the ledger instead of silently truncating at the Data API row limit.
@@ -171,7 +172,7 @@ export async function GET(
     entries.sort((a, b) => a.at.localeCompare(b.at));
     report.rows.push(
       ...entries.map((r) => ({
-        label: `${date(r.at)} / ${r.label}`,
+        label: `${reportTime(r.at)} / ${r.label}`,
         value: r.value,
       })),
     );

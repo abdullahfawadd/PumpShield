@@ -1,5 +1,13 @@
 # PumpShield production readiness
 
+## December 2026 branch
+
+The interface and workflow update targets the existing Vercel project. See [checks and gaps](../artifacts/pumpshield-evolution/ACCEPTANCE_SCORECARD.md). No additional migration was introduced.
+
+Before a production rollout, check the target migration ledger, confirm role-scoped access with disposable Supabase users, exercise camera and location permissions on field devices, verify retained queues across an installed-app update and inspect privately served documents. Confirm real email delivery and backup restoration separately. Never clear pending drafts. A passing fixture run alone cannot authorize deployment.
+
+## Historical hosted review
+
 Reviewed 29 November 2026 PKT. This record covers the existing hosted Supabase project and the proposed dispatch release. Hosted checks read project metadata and aggregate catalog results.
 
 ## Hosted findings

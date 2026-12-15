@@ -1,0 +1,3 @@
+# V3 • register and credit
+
+The independent visual review found a duplicated shift cutoff and close action, cramped credit labels and an overemphasized field close button. Draft • Drop all cutoff information outside the register. Challenge • A status filter can hide the open row. Approved • retain close in the register and offer it separately only when filtered out. Keep the open action for a station without a current shift. Improve account plurals, reflow metrics below 360 and make close neutral until overdue. Test the filter, 320 px captures and both roles. Keep shift deadlines and masking rules unchanged.
