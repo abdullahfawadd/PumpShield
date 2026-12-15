@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { StationDiagram } from "./station-diagram";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Copy,
@@ -60,18 +61,29 @@ function locationPoint(
     : null;
 }
 type TrackingData = { session: Session | null; reports: Report[] };
-export function ContractorTracking({
-  deliveryId,
-  dispatched,
-  station,
-}: {
+type TrackingProps = {
   deliveryId: string;
+  deliveryReference?: string;
   dispatched: boolean;
   station?: Station;
-}) {
+};
+
+export function ContractorTracking(props: TrackingProps) {
+  return <DeliveryTracking key={props.deliveryId} {...props} />;
+}
+
+function DeliveryTracking({
+  deliveryId,
+  deliveryReference,
+  dispatched,
+  station,
+}: TrackingProps) {
   const [data, setData] = useState<TrackingData | null>(null);
   const [setup, setSetup] = useState(false);
-  const [link, setLink] = useState("");
+  const [shared, setShared] = useState<{ session: string; url: string } | null>(
+    null,
+  );
+  const [readError, setReadError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -85,17 +97,25 @@ export function ContractorTracking({
   );
   const [depot, setDepot] = useState<Geo | null>(null);
   const [choosing, setChoosing] = useState<"station" | "depot">("station");
+  const readVersion = useRef(0);
   const refresh = useCallback(
     async (signal?: AbortSignal) => {
+      const version = ++readVersion.current;
       try {
         const result = await track("read", { delivery_id: deliveryId }, signal);
-        if (!signal?.aborted) {
+        if (!signal?.aborted && version === readVersion.current) {
           setData(result);
           setNow(Date.now());
-          setError("");
+          setReadError("");
+          return result as TrackingData;
         }
       } catch (e) {
-        if (e instanceof Error && e.name !== "AbortError") setError(e.message);
+        if (
+          version === readVersion.current &&
+          e instanceof Error &&
+          e.name !== "AbortError"
+        )
+          setReadError(e.message);
       }
     },
     [deliveryId],
@@ -104,6 +124,7 @@ export function ContractorTracking({
     const c = new AbortController();
     const first = setTimeout(() => void refresh(c.signal), 0);
     const timer = setInterval(() => {
+      setNow(Date.now());
       if (!document.hidden) void refresh(c.signal);
     }, 8000);
     return () => {
@@ -120,6 +141,10 @@ export function ContractorTracking({
     !!session &&
     !session.revoked &&
     Date.parse(session.expires_at) > now;
+  const link =
+    activeSession && !readError && shared?.session === session.id
+      ? shared.url
+      : "";
   const stationPoint =
     locationPoint(session?.station_lat, session?.station_lon) ?? destination;
   const depotPoint =
@@ -145,9 +170,13 @@ export function ContractorTracking({
         radius_m: 500,
         save_station: form.get("save_station") === "on",
       });
-      if (result.token) setLink(`${location.origin}/track/${result.token}`);
       setSetup(false);
-      await refresh();
+      const updated = await refresh();
+      if (result.token && updated?.session)
+        setShared({
+          session: updated.session.id,
+          url: `${location.origin}/track/${result.token}`,
+        });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to create link");
     } finally {
@@ -184,22 +213,29 @@ export function ContractorTracking({
       <header className="tracking-title">
         <h3>Delivery tracking</h3>
         <span
+          role="status"
           className={`tracking-state ${stale ? "stale" : latest ? "live" : "waiting"}`}
         >
           <i />
           {!dispatched
             ? "Trip closed"
-            : session && !activeSession
-              ? "Link expired or revoked"
-              : stale
-                ? "Signal stale"
-                : latest?.review_stop
-                  ? "Red-zone stop alert"
-                  : latest
-                    ? "Live GPS active"
-                    : session?.opened_at
-                      ? "Awaiting GPS permission"
-                      : "Link not opened"}
+            : readError
+              ? "Update unavailable"
+              : !data
+                ? "Checking link…"
+                : !session
+                  ? "No driver link"
+                  : !activeSession
+                    ? "Link expired or revoked"
+                    : stale
+                      ? "Signal stale"
+                      : latest?.review_stop
+                        ? "Red-zone stop alert"
+                        : latest
+                          ? "Recent GPS report"
+                          : session?.opened_at
+                            ? "Waiting for a GPS report"
+                            : "Link not opened"}
         </span>
       </header>
       {!setup && (
@@ -214,9 +250,9 @@ export function ContractorTracking({
           Set the depot and station pins to enable stop alerts.
         </p>
       )}
-      {error && (
+      {(error || readError) && (
         <p role="alert" className="form-error">
-          {error}
+          {error || readError}
         </p>
       )}
       {latest && !setup && (
@@ -258,14 +294,14 @@ export function ContractorTracking({
           driver. Location data alone does not establish theft.
         </div>
       )}
-      {!latest && !setup && (
+      {dispatched && data && !latest && !setup && (
         <p className="fine-print">
-          {session && !session.revoked
+          {activeSession
             ? "Waiting for the driver to open the link and consent to sharing."
             : "Create an expiring link and send it to the driver. No truck hardware or app installation is needed."}
         </p>
       )}
-      {link && !setup && (
+      {link && session && !setup && (
         <div className="tracking-share">
           <label>
             Private driver link
@@ -301,27 +337,35 @@ export function ContractorTracking({
             </Button>
           </div>
           <p>
-            Share only with this delivery’s driver. The link expires in 48 hours
-            and stops accepting reports when the arrival audit begins.
+            Share only with the driver. WhatsApp and SMS open a draft for you to
+            send. This link expires {date(session.expires_at)} PKT or when the
+            arrival audit is submitted, whichever comes first.
           </p>
         </div>
       )}
-      {dispatched && !setup && (
+      {dispatched && data && !setup && (
         <div className="manifest-choice">
-          {activeSession && (
+          {activeSession && !readError && !link && (
             <Button
               type="button"
+              disabled={busy}
               onClick={async () => {
+                setBusy(true);
                 setError("");
                 try {
                   const result = await track("share", {
                     delivery_id: deliveryId,
                   });
-                  setLink(`${location.origin}/track/${result.token}`);
+                  setShared({
+                    session: session.id,
+                    url: `${location.origin}/track/${result.token}`,
+                  });
                 } catch (e) {
                   setError(
                     e instanceof Error ? e.message : "Unable to read the link",
                   );
+                } finally {
+                  setBusy(false);
                 }
               }}
             >
@@ -331,7 +375,9 @@ export function ContractorTracking({
           <Button
             type="button"
             variant="secondary"
+            disabled={busy || !!readError}
             onClick={() => {
+              setError("");
               setDepot(depotPoint);
               setDestination(stationPoint);
               setChoosing("station");
@@ -392,7 +438,11 @@ export function ContractorTracking({
             Save this receiving pin as the station’s default location
           </label>
           <div className="form-actions">
-            <Button disabled={!destination || !depot || busy}>
+            <Button
+              disabled={
+                !destination || !depot || busy || !!readError || !dispatched
+              }
+            >
               {busy
                 ? "Saving…"
                 : activeSession
@@ -402,7 +452,11 @@ export function ContractorTracking({
             <Button
               type="button"
               variant="ghost"
-              onClick={() => setSetup(false)}
+              disabled={busy}
+              onClick={() => {
+                setError("");
+                setSetup(false);
+              }}
             >
               Cancel
             </Button>
@@ -415,10 +469,18 @@ export function ContractorTracking({
           type="button"
           disabled={busy}
           onClick={async () => {
+            if (
+              !window.confirm(
+                `Revoke the driver link for ${deliveryReference || deliveryId}? This permanently stops reports through this link. To resume sharing you must send a new link.`,
+              )
+            )
+              return;
             setBusy(true);
+            setError("");
             try {
               await track("revoke", { delivery_id: deliveryId });
-              setLink("");
+              setShared(null);
+              toast.success("Driver link revoked");
               await refresh();
             } catch (e) {
               setError(e instanceof Error ? e.message : "Unable to revoke");
@@ -544,8 +606,10 @@ export function DriverGate({ token }: { token: string }) {
     <main id="main" className="driver-page" data-workspace-theme={appearance}>
       <Brand />
       <div className="driver-card driver-card-modern">
-        <span className="eyebrow">PRIVATE DELIVERY LINK</span>
+        <StationDiagram kind="delivery" />
+        <span className="eyebrow">Private delivery link</span>
         <h1>{info?.vehicle || "Your delivery link"}</h1>
+        {!info && !error && <p role="status">Checking this delivery link…</p>}
         {info && (
           <p>
             {info.depot} → {info.station}
@@ -586,11 +650,13 @@ export function DriverGate({ token }: { token: string }) {
             )}
           </Button>
         )}
-        {last && (
-          <p className="fine-print" role="status">
-            Last report received {date(last)} PKT
-          </p>
-        )}
+        <p className="fine-print" role="status">
+          {active &&
+            !last &&
+            !error &&
+            "Waiting for the first location report…"}
+          {last && `Last report received ${date(last)} PKT`}
+        </p>
         {info && (
           <p className="fine-print">
             Private link expires {date(info.expires_at)} PKT

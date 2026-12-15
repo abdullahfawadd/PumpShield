@@ -1,0 +1,112 @@
+[
+  [
+    "owner",
+    "Keyboard navigation and history",
+    "pass"
+  ],
+  [
+    "owner",
+    "Filtered open shift remains actionable",
+    "pass"
+  ],
+  [
+    "owner",
+    "Delivery search and empty state",
+    "pass"
+  ],
+  [
+    "owner",
+    "New delivery form and required fields",
+    "pass"
+  ],
+  [
+    "owner",
+    "Account match and mask",
+    "pass"
+  ],
+  [
+    "owner",
+    "Document filters and PDF",
+    "pass"
+  ],
+  [
+    "owner",
+    "Work tabs and creation dialog",
+    "pass"
+  ],
+  [
+    "owner",
+    "Mobile drawer focus return",
+    "pass"
+  ],
+  [
+    "owner",
+    "Offline and reconnect",
+    "pass"
+  ],
+  [
+    "owner",
+    "Dark mobile form",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Keyboard navigation and history",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Filtered open shift remains actionable",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Delivery search and empty state",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Arrival detail",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Vehicle pass validation",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Late context response cannot undo offline mode",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Block changed grade after reconnect",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Retain eligible nozzle after reconnect",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Work tabs and creation dialog",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Mobile drawer focus return",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Offline and reconnect",
+    "pass"
+  ],
+  [
+    "munshi",
+    "Dark mobile form",
+    "pass"
+  ]
+]

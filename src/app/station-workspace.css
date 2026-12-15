@@ -1,38 +1,8 @@
-/* Workspace and portal tokens. The sign-in screen has its own surface. */
-:is(.app-shell, .dialog-content, .offline-station-view) {
-  --background: #f2f4ee;
-  --surface: #fff;
-  --surface-raised: #fff;
-  --text: #182a22;
-  --text-secondary: #4d6055;
-  --primary: #176344;
-  --on-primary: #fff;
-  --secondary: #e6ede3;
-  --on-secondary: #2a4b39;
-  --border: #cdd8ca;
-  --control-border: #718478;
-  --focus: #9b481d;
-  --success: #14553c;
-  --success-surface: #dcf0e3;
-  --warning: #694208;
-  --warning-surface: #fff1ca;
-  --error: #922b2a;
-  --error-surface: #fce7e4;
-  --info: #16487a;
-  --info-surface: #e5effc;
-  --ink: var(--text);
-  --muted: var(--text-secondary);
-  --line: var(--border);
-  --green: var(--primary);
-  --red: var(--error);
-  --lime: var(--secondary);
-}
-
 .app-shell {
   --rail-width: 218px;
-  --rail-surface: #172f26;
-  --rail-muted: #c1d4c5;
-  --rail-accent: #f3d4ae;
+  --rail-surface: var(--surface);
+  --rail-muted: var(--text-secondary);
+  --rail-accent: var(--primary);
   background: var(--background);
 }
 .app-shell .table-scroll { position: relative; }
@@ -46,9 +16,9 @@
 }
 
 :is(.app-shell .sidebar, .navigation-drawer.dialog-content) {
-  background: #172f26;
-  color: #f5f8f3;
-  border-color: #365649;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
 }
 .app-shell .sidebar {
   width: var(--rail-width);
@@ -59,14 +29,14 @@
   padding: 7px 10px 23px;
 }
 :is(.app-shell .sidebar, .navigation-drawer) .brand {
-  color: #f5f8f3;
+  color: var(--text);
   gap: 9px;
 }
 :is(.app-shell .sidebar, .navigation-drawer) .brand-mark {
-  color: #f3d4ae;
+  color: var(--primary);
 }
 :is(.app-shell .sidebar, .navigation-drawer) .nav-item {
-  color: #e0eae0;
+  color: var(--text-secondary);
   gap: 11px;
   min-height: 44px;
   margin-bottom: 3px;
@@ -84,7 +54,7 @@
   background: #294839;
 }
 :is(.app-shell .sidebar, .navigation-drawer) .nav-item.active {
-  background: #f3d4ae;
+  background: var(--primary);
   color: #182a22;
   font-weight: 650;
 }
@@ -94,7 +64,7 @@
   gap: 8px;
   padding: 9px 0 0;
   border-color: #4b6657;
-  color: #f5f8f3;
+  color: var(--text);
 }
 :is(.app-shell .sidebar, .navigation-drawer) .profile-avatar {
   flex: 0 0 30px;
@@ -107,13 +77,13 @@
   flex: 1 1 auto;
 }
 :is(.app-shell .sidebar, .navigation-drawer) .profile-label strong {
-  color: #f5f8f3;
+  color: var(--text);
 }
 :is(.app-shell .sidebar, .navigation-drawer) .profile-label small {
-  color: #c1d4c5;
+  color: var(--text-secondary);
 }
 :is(.app-shell .sidebar, .navigation-drawer) .profile .button {
-  color: #e0eae0;
+  color: var(--text-secondary);
   margin-inline-start: auto;
 }
 :is(.app-shell .sidebar, .navigation-drawer) .profile .button:hover {
@@ -125,7 +95,7 @@
   outline-offset: 2px;
 }
 .navigation-drawer .dialog-close {
-  color: #f5f8f3;
+  color: var(--text);
   background: #2e4c3e;
 }
 
@@ -241,10 +211,10 @@
   border-color: var(--border);
 }
 .workspace-sync summary > .sync-indicator.ready {
-  background: #27654d;
+  background: var(--success);
 }
 .workspace-sync summary > .sync-indicator.waiting {
-  background: #886010;
+  background: var(--warning);
 }
 .workspace-sync-short {
   display: none;
@@ -370,7 +340,7 @@
   border-radius: 10px;
 }
 .app-shell .station-task-grid > button:first-child > .station-task-icon {
-  background: #f3d4ae;
+  background: var(--primary);
 }
 .app-shell .station-task-grid > button > .station-task-copy {
   display: grid;
@@ -468,8 +438,8 @@
     color: var(--text-secondary);
   }
   .app-shell .ledger-mobile-nav > button[aria-current="page"] {
-    color: #264b3b;
-    background: #dce9dd;
+    color: var(--nav-accent);
+    background: var(--nav-active);
     font-weight: 650;
   }
 }
@@ -511,18 +481,10 @@
 }
 .app-shell .field-credit-start {
   display: grid;
-  grid-template-columns: 50px minmax(0, 1fr) max-content;
+  grid-template-columns: 84px minmax(0, 1fr) max-content;
   align-items: center;
   gap: 14px;
   padding: 18px;
-}
-.field-credit-icon {
-  display: grid;
-  place-items: center;
-  height: 50px;
-  border-radius: 12px;
-  background: #d5ebe7;
-  color: #182a22;
 }
 .app-shell .field-credit-start h2 {
   color: var(--text);
@@ -654,7 +616,7 @@
 }
 @media (max-width: 540px) {
   .app-shell .field-credit-start {
-    grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-columns: 62px minmax(0, 1fr);
   }
   .app-shell .field-credit-start .button {
     grid-column: 1 / -1;

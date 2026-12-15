@@ -173,7 +173,7 @@ export function DeliveryBoard({
             <Search size={16} aria-hidden="true" />
             <input
               type="search"
-              placeholder="Search vehicle, challan or reference"
+              placeholder="Vehicle, challan or reference"
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
               aria-label="Search deliveries"
@@ -313,13 +313,17 @@ export function DeliveryBoard({
                         <div className="board-metadata">
                           {owner && (
                             <span className="board-invoice">
-                              <strong>{number(d.invoice)} L</strong> invoice
+                              <strong>{number(d.invoice, 3)} L</strong> invoice
                             </span>
                           )}
                           <DeliveryTimestamp delivery={d} />
                         </div>
                         <div className="board-card-actions">
-                          <button type="button" onClick={() => onOpen(d.id)}>
+                          <button
+                            type="button"
+                            aria-label={`${deliveryAction(d.status, owner)} for ${d.vehicle}, ${d.delivery_challan_no || d.reference}`}
+                            onClick={() => onOpen(d.id)}
+                          >
                             {deliveryAction(d.status, owner)}
                             <ArrowRight size={15} aria-hidden="true" />
                           </button>
@@ -375,13 +379,14 @@ export function DeliveryBoard({
                 )}
                 {owner && (
                   <div className="delivery-list-quantity">
-                    <strong>{number(d.invoice)}</strong>
+                    <strong>{number(d.invoice, 3)}</strong>
                     <span>L invoice</span>
                   </div>
                 )}
                 <button
                   type="button"
                   className={`button ${["decanted", "voided"].includes(d.status) ? "button-secondary" : "button-primary"}`}
+                  aria-label={`${deliveryAction(d.status, owner)} for ${d.vehicle}, ${d.delivery_challan_no || d.reference}`}
                   onClick={() => onOpen(d.id)}
                 >
                   {deliveryAction(d.status, owner)}

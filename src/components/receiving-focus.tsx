@@ -1,7 +1,8 @@
 "use client";
+import { StationDiagram } from "./station-diagram";
 
 import { useState } from "react";
-import Image from "next/image";
+
 import type { Delivery, Station } from "@/lib/types";
 import { deliveryStageLabel } from "@/lib/delivery-stages";
 import { number } from "@/lib/utils";
@@ -37,19 +38,12 @@ export function ReceivingFocus({
           <span>{delivery.delivery_challan_no || delivery.reference}</span>
         </div>
         <div>
-          <strong>{number(delivery.invoice, 1)} L</strong>
+          <strong>{number(delivery.invoice, 3)} L</strong>
           <span>Invoice volume</span>
         </div>
         <div className="station-delivery-controls">
           {delivery.status === "dispatched" && (
-            <Image
-              className="station-tanker-illustration"
-              src="/illustrations/fuel-tanker-v1.webp"
-              alt=""
-              width={1100}
-              height={550}
-              sizes="(max-width: 520px) 110px, 140px"
-            />
+            <StationDiagram kind="delivery" />
           )}
           {deliveries.length > 1 && (
             <div className="station-delivery-pagination">
@@ -110,7 +104,7 @@ export function ReceivingFocus({
             <dd>
               {delivery.measured == null
                 ? "Not submitted"
-                : `${number(delivery.measured, 1)} L`}
+                : `${number(delivery.measured, 3)} L`}
             </dd>
           </div>
           <div>
@@ -124,7 +118,12 @@ export function ReceivingFocus({
           className="station-text-action"
           onClick={() => onOpen("delivery_detail", delivery.id)}
         >
-          View delivery <ArrowRight size={16} aria-hidden="true" />
+          {delivery.status === "submitted"
+            ? "Review audit"
+            : delivery.status === "approved"
+              ? "Confirm receipt"
+              : "View delivery"}{" "}
+          <ArrowRight size={16} aria-hidden="true" />
         </button>
         {delivery.status !== "dispatched" && (
           <button
@@ -141,6 +140,7 @@ export function ReceivingFocus({
         <div className="receiving-map" key={delivery.id}>
           <ContractorTracking
             deliveryId={delivery.id}
+            deliveryReference={delivery.reference}
             dispatched={delivery.status === "dispatched"}
             station={station}
           />

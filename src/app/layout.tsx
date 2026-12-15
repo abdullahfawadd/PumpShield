@@ -4,7 +4,6 @@ import { Toaster } from "sonner";
 import { Providers } from "./providers";
 import "@astryxdesign/core/astryx.css";
 import "./globals.css";
-import "./editorial.css";
 import "./login.css";
 import "./operations.css";
 import "./field.css";
@@ -21,6 +20,8 @@ import "./station-console.css";
 import "./workspace-appearance.css";
 import "./workspace-refinement.css";
 import "./station-overview.css";
+import "./flows.css";
+import "./records.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 export const metadata: Metadata = {
@@ -42,8 +43,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f5f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#101011" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#101216" },
   ],
 };
 export default function RootLayout({

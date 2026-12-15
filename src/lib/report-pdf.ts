@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFPage } from "pdf-lib";
 import QRCode from "qrcode";
+import { reportTime } from "./report-time";
 
 export type ReportData = {
   title: string;
@@ -20,11 +21,11 @@ export async function createReport(data: ReportData) {
   const doc = await PDFDocument.create();
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const ink = rgb(0.125, 0.153, 0.141);
-  const muted = rgb(0.345, 0.392, 0.373);
-  const accent = rgb(0.09, 0.298, 0.271);
-  const line = rgb(0.79, 0.82, 0.8);
-  const surface = rgb(0.914, 0.929, 0.906);
+  const ink = rgb(0.09, 0.102, 0.125);
+  const muted = rgb(0.31, 0.36, 0.42);
+  const accent = rgb(0.11, 0.29, 0.72);
+  const line = rgb(0.8, 0.83, 0.88);
+  const surface = rgb(0.92, 0.95, 1);
   const warning = rgb(0.502, 0.325, 0.043);
   const characterCache = new Map<string, string>();
   const punctuation: Record<string, string> = {
@@ -85,14 +86,7 @@ export async function createReport(data: ReportData) {
   const generated = new Date(data.generatedAt || Date.now());
   if (!Number.isFinite(generated.getTime()))
     throw new Error("Invalid report generation time");
-  const generatedLabel = new Intl.DateTimeFormat("en-PK", {
-    timeZone: "Asia/Karachi",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(generated);
+  const generatedLabel = reportTime(generated.toISOString());
   let page!: PDFPage;
   let y = 0;
   const bottom = 104;
@@ -201,7 +195,13 @@ export async function createReport(data: ReportData) {
           text(left[offset + i], 42, y - i * 14, 9, false, muted);
         else if (offset > 0 && i === 0)
           text("Continued", 42, y, 8, false, muted);
-        if (right[offset + i]) text(right[offset + i], 240, y - i * 14, 10);
+        const lineValue = right[offset + i];
+        if (lineValue) {
+          const x = /^[+-]?\s*PKR\s/.test(value)
+            ? 553 - regular.widthOfTextAtSize(lineValue, 10)
+            : 240;
+          text(lineValue, x, y - i * 14, 10);
+        }
       }
       y -= count * 14 + 8;
       page.drawLine({
@@ -272,6 +272,7 @@ export async function createReport(data: ReportData) {
       false,
       muted,
     );
+    text("Record QR", 505, 24, 7, false, muted);
     current.drawImage(image, { x: 505, y: 31, width: 48, height: 48 });
   });
   return doc.save();

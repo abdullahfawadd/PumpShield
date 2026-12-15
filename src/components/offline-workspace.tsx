@@ -1,4 +1,5 @@
 "use client";
+import { StationDiagram } from "./station-diagram";
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -100,6 +101,7 @@ export function OfflineWorkspace() {
         </WorkspaceOfflineProvider>
       ) : (
         <div className="offline-station-message" role="status">
+          <StationDiagram kind="device" />
           <h1>{boot ? "Connect to open your station" : "Opening station…"}</h1>
           {boot && (
             <p>Open PumpShield online before using it without a connection.</p>

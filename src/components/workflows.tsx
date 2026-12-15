@@ -1,4 +1,5 @@
 "use client";
+import { StationDiagram } from "./station-diagram";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
@@ -6,7 +7,6 @@ import {
   ClipboardCheck,
   Download,
   ExternalLink,
-  Fuel,
   LockKeyhole,
   Plus,
   QrCode,
@@ -321,6 +321,7 @@ export function WorkflowDialog({
             }),
           })}
         >
+          <h3>Load and destination</h3>
           <div className="form-grid">
             <Field label="Invoice / dispatch reference" name="reference" />
             <Field label="Vehicle registration" name="vehicle" />
@@ -387,6 +388,7 @@ export function WorkflowDialog({
       {modal.type === "delivery_tracking" && owner && d && (
         <ContractorTracking
           deliveryId={d.id}
+          deliveryReference={d.reference}
           dispatched={d.status === "dispatched"}
           station={data.stations.find((s) => s.id === stationId)}
         />
@@ -440,6 +442,32 @@ export function WorkflowDialog({
             maxLength={100}
             placeholder="e.g. Morning shift"
           />
+          {nozzles.length > 0 && (
+            <section className="baseline-preview">
+              <h3>Recorded opening totals</h3>
+              <dl className="flow-figures">
+                {nozzles.map((nozzle) => {
+                  const source = tanks.find(
+                    (tank) => tank.id === nozzle.tank_id,
+                  );
+                  return (
+                    <div key={nozzle.id}>
+                      <dt>
+                        {nozzle.name}
+                        {source && (
+                          <>
+                            {" "}
+                            · {source.name} · {fuelGradeLabel(source.grade)}
+                          </>
+                        )}
+                      </dt>
+                      <dd>{number(nozzle.totalizer, 3)} L</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
+          )}
           <div className="notice">
             <ShieldCheck size={20} />
             <span>
@@ -513,11 +541,8 @@ export function WorkflowDialog({
         <>
           <div className="account-detail-heading">
             <div>
-              <span className="muted">{account.name}</span>
-              <h2>{price(account.balance)}</h2>
-              <span className="muted">
-                of {price(account.credit_limit)} credit limit
-              </span>
+              <h2>{account.name}</h2>
+              <span className="muted">Corporate credit</span>
             </div>
             <Button
               variant="secondary"
@@ -527,6 +552,7 @@ export function WorkflowDialog({
               Add vehicle
             </Button>
           </div>
+          <CreditSummary account={account} price={price} />
           <RecordPreviewLink
             className="button button-secondary full-width"
             href={`/api/documents/statement/${account.id}`}
@@ -562,6 +588,11 @@ export function WorkflowDialog({
           onDone={onDone}
           submit="Authorize & generate QR"
         >
+          {account && (
+            <p>
+              Authorize for <strong>{account.name}</strong>
+            </p>
+          )}
           <Field label="Vehicle registration" name="registration" />
           <div className="form-grid">
             <Select
@@ -590,9 +621,8 @@ export function WorkflowDialog({
           onDone={onDone}
           submit="Record received payment"
         >
-          <p>
-            Outstanding: <strong>{price(account.balance)}</strong>
-          </p>
+          <h3>{account.name}</h3>
+          <CreditSummary account={account} price={price} />
           <Field
             label="Amount received (PKR)"
             name="amount"
@@ -601,13 +631,18 @@ export function WorkflowDialog({
             max={account.balance}
           />
           <Field label="Bank / receipt reference" name="reference" />
-          <p className="fine-print">
-            Record only received and independently verified funds.
-          </p>
+          <label className="checkbox-label">
+            <input type="checkbox" required />
+            <span>
+              I verified the funds received from <strong>{account.name}</strong>
+              . This posts a payment to their account.
+            </span>
+          </label>
         </ActionForm>
       )}
       {modal.type === "parchi" && (
         <ParchiForm
+          key={stationId}
           data={data}
           stationId={stationId}
           nozzles={nozzles}
@@ -617,6 +652,31 @@ export function WorkflowDialog({
     </Dialog>
   );
 }
+function CreditSummary({
+  account,
+  price,
+}: {
+  account: Dashboard["accounts"][number];
+  price: (amount: number) => string;
+}) {
+  return (
+    <dl className="flow-figures">
+      <div>
+        <dt>Credit limit</dt>
+        <dd>{price(account.credit_limit)}</dd>
+      </div>
+      <div>
+        <dt>Outstanding</dt>
+        <dd>{price(account.balance)}</dd>
+      </div>
+      <div>
+        <dt>Available credit</dt>
+        <dd>{price(account.credit_limit - account.balance)}</dd>
+      </div>
+    </dl>
+  );
+}
+
 function EvidenceLink({
   id,
   label = "View evidence",
@@ -808,11 +868,11 @@ function DeliveryDetail({
           aria-label="Delivery verification progress"
         >
           {[
-            ["dispatched", "Dispatch"],
-            ["submitted", "Arrival audit"],
-            ["approved", "Owner approval"],
-            ["decanted", "Stock received"],
-          ].map(([status, label], index, all) => {
+            ["dispatched", "Dispatch", d.created_at],
+            ["submitted", "Arrival audit", d.submitted_at],
+            ["approved", "Owner approval", d.approved_at],
+            ["decanted", "Stock received", d.decanted_at],
+          ].map(([status, label, recorded], index, all) => {
             const completed = all.findIndex(([value]) => value === d.status);
             const current = completed + 1;
             const complete = index <= completed;
@@ -824,8 +884,22 @@ function DeliveryDetail({
                   complete ? "complete" : index === current ? "current" : ""
                 }
               >
-                <span>{complete ? <Check size={13} /> : index + 1}</span>
-                {label}
+                <span>
+                  {complete ? (
+                    <Check size={13} aria-hidden="true" />
+                  ) : (
+                    index + 1
+                  )}
+                </span>
+                <div>
+                  {label}
+                  {complete && <span className="sr-only"> completed</span>}
+                  {complete &&
+                    recorded &&
+                    Number.isFinite(Date.parse(recorded)) && (
+                      <time dateTime={recorded}>{date(recorded)} PKT</time>
+                    )}
+                </div>
               </li>
             );
           })}
@@ -936,28 +1010,51 @@ function DeliveryDetail({
       )}
       {owner && d.measured !== null && d.measured !== undefined && (
         <>
+          {d.measurement?.dips?.length ? (
+            <section>
+              <h3>Submitted chamber dips</h3>
+              <dl className="flow-figures">
+                {d.measurement.dips.map((dip, index) => (
+                  <div key={index}>
+                    <dt>Chamber {index + 1}</dt>
+                    <dd>{number(dip, 3)} mm</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
           <div className="receipt-grid">
             <div>
               <span>Invoice volume</span>
-              <strong>{number(d.invoice, 2)} L</strong>
+              <strong>{number(d.invoice, 3)} L</strong>
             </div>
             <div>
               <span>Measured volume</span>
-              <strong>{number(d.measured, 2)} L</strong>
+              <strong>{number(d.measured, 3)} L</strong>
             </div>
             <div>
               <span>Thermal allowance</span>
-              <strong>{number(d.allowance || 0, 2)} L</strong>
+              <strong>
+                {d.allowance == null
+                  ? "Unavailable"
+                  : `${number(d.allowance, 3)} L`}
+              </strong>
             </div>
             <div className="receipt-highlight">
               <span>Unexplained shortage</span>
-              <strong>{number(d.shortage || 0, 2)} L</strong>
+              <strong>
+                {d.shortage == null
+                  ? "Unavailable"
+                  : `${number(d.shortage, 3)} L`}
+              </strong>
             </div>
           </div>
           <div className="receipt-math">
             <span>
-              {d.loading_temp}°C loading → {d.measurement?.arrival_temp}°C
-              arrival
+              {d.loading_temp}°C loading
+              {d.measurement?.arrival_temp != null && (
+                <> → {d.measurement.arrival_temp}°C arrival</>
+              )}
             </span>
             <span>
               Coefficient {d.beta} / °C · {price(d.price)} / L
@@ -965,7 +1062,7 @@ function DeliveryDetail({
           </div>
           <div className="claim-total">
             <span>Calculated claim for review</span>
-            <strong>{price(d.claim || 0)}</strong>
+            <strong>{d.claim == null ? "Unavailable" : price(d.claim)}</strong>
           </div>
           {d.measurement?.evidence_id && (
             <EvidenceLink id={d.measurement.evidence_id} />
@@ -1031,8 +1128,12 @@ function DeliveryDetail({
             submit="Approve arrival audit"
           >
             <label className="checkbox-label">
-              <input type="checkbox" required /> I have reviewed the readings
-              and supporting evidence.
+              <input type="checkbox" required />
+              <span>
+                I reviewed the readings and supporting evidence for {d.vehicle}.
+                Approval permits unloading. Stock posts separately after
+                receipt.
+              </span>
             </label>
           </ActionForm>
         ) : (
@@ -1049,11 +1150,18 @@ function DeliveryDetail({
           submit="Confirm receipt & post stock"
         >
           <label className="checkbox-label">
-            <input type="checkbox" required /> The approved delivery has been
-            fully unloaded into the assigned tank.
+            <input type="checkbox" required />
+            <span>
+              {d.vehicle} has fully unloaded into{" "}
+              {tank?.name || "the assigned tank"}.
+            </span>
           </label>
           <p className="fine-print">
-            The measured volume posts to the assigned tank once.
+            This posts{" "}
+            {owner && d.measured != null
+              ? `${number(d.measured, 3)} L`
+              : "the measured volume"}{" "}
+            once. You cannot undo this receipt.
           </p>
         </ActionForm>
       )}
@@ -1087,6 +1195,7 @@ function DeliveryDetail({
           {trackingMounted && (
             <ContractorTracking
               deliveryId={d.id}
+              deliveryReference={d.reference}
               dispatched={d.status === "dispatched"}
               station={data.stations.find((s) => s.id === stationId)}
             />
@@ -1146,28 +1255,47 @@ function CloseShift({
       }}
     >
       <div className="notice">
-        <ClockLabel due={shift.due_at} />
+        <div>
+          <strong>{shift.name}</strong>
+          <p>
+            <ClockLabel due={shift.due_at} />
+          </p>
+        </div>
       </div>
       <div className="evidence-completion" role="status">
         <strong>
           {Object.values(photos).filter(Boolean).length} /{" "}
           {tanks.length + nozzles.length} reading photos captured
         </strong>
+        {tanks.length + nozzles.length > 0 && (
+          <progress
+            aria-label="Reading photos captured"
+            value={Object.values(photos).filter(Boolean).length}
+            max={tanks.length + nozzles.length}
+          />
+        )}
         <span>
-          Each nozzle and tank needs its own fresh evidence. POS evidence is
-          required when POS is above zero.
+          Capture each nozzle and tank separately. Include a settlement report
+          for any POS payment.
         </span>
       </div>
       <h3 className="form-section-title">
-        <Fuel size={17} />
+        <StationDiagram kind="nozzle" />
         Nozzle readings
       </h3>
       {nozzles.map((n) => (
         <div key={n.id} className="reading-card">
           <div className="reading-heading">
             <strong>{n.name}</strong>
-            <span>Opening {number(n.totalizer, 1)} L</span>
+            <span>Opening {number(n.totalizer, 3)} L</span>
           </div>
+          {tanks
+            .filter((t) => t.id === n.tank_id)
+            .map((t) => (
+              <p className="fine-print" key={t.id}>
+                {t.name} · {fuelGradeLabel(t.grade)}
+              </p>
+            ))}
           <div className="form-grid">
             <Field
               label="Closing totalizer (L)"
@@ -1279,7 +1407,7 @@ function ShiftDetail({
     data.stations.find((station) => station.id === s.station_id)?.tolerance ??
     15;
   const formatVariance = (value: number) =>
-    `${value >= 0.05 ? "+" : ""}${number(value, 1)} L`;
+    `${value >= 0.0005 ? "+" : ""}${number(value, 3)} L`;
   return (
     <div className="detail-stack">
       {s.submission?.offline_request_id && (
@@ -1310,7 +1438,10 @@ function ShiftDetail({
           )}
           <div className="shift-reading-heading">
             <h3>Tank reconciliation</h3>
-            <p>Variance is measured stock minus expected stock.</p>
+            <p>
+              Measured stock minus expected stock. Current station tolerance ±
+              {number(tolerance, 3)} L.
+            </p>
           </div>
           <div className="table-scroll shift-variance-desktop">
             <table>
@@ -1327,15 +1458,20 @@ function ShiftDetail({
                 {r.tanks.map((t) => (
                   <tr key={t.tank_id}>
                     <td>{t.name}</td>
-                    <td>{number(t.sold, 1)} L</td>
-                    <td>{number(t.expected, 1)} L</td>
-                    <td>{number(t.actual, 1)} L</td>
+                    <td>{number(t.sold, 3)} L</td>
+                    <td>{number(t.expected, 3)} L</td>
+                    <td>{number(t.actual, 3)} L</td>
                     <td
                       className={
                         Math.abs(t.variance) > tolerance ? "text-danger" : ""
                       }
                     >
                       {formatVariance(t.variance)}
+                      {Math.abs(t.variance) > tolerance && (
+                        <small className="variance-label">
+                          Outside tolerance
+                        </small>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -1354,20 +1490,25 @@ function ShiftDetail({
                     <strong>{tank.name}</strong>
                     <b className={exceedsTolerance ? "text-danger" : ""}>
                       {formatVariance(tank.variance)} variance
+                      {exceedsTolerance && (
+                        <small className="variance-label">
+                          Outside tolerance
+                        </small>
+                      )}
                     </b>
                   </header>
                   <dl>
                     <div>
                       <dt>Dispensed</dt>
-                      <dd>{number(tank.sold, 1)} L</dd>
+                      <dd>{number(tank.sold, 3)} L</dd>
                     </div>
                     <div>
                       <dt>Expected</dt>
-                      <dd>{number(tank.expected, 1)} L</dd>
+                      <dd>{number(tank.expected, 3)} L</dd>
                     </div>
                     <div>
                       <dt>Measured</dt>
-                      <dd>{number(tank.actual, 1)} L</dd>
+                      <dd>{number(tank.actual, 3)} L</dd>
                     </div>
                   </dl>
                 </article>
@@ -1388,25 +1529,27 @@ function ShiftDetail({
               <span>Reported POS settlement</span>
               <strong>− {price(r.pos)}</strong>
             </p>
-            <p>
-              <span>Expected cash</span>
-              <strong>{price(r.expected_cash)}</strong>
-            </p>
-            <p>
-              <span>Cash handed over</span>
-              <strong>{price(r.cash)}</strong>
-            </p>
-            <p className="receipt-line-total">
-              <span>Cash variance</span>
-              <strong
+          </div>
+          <dl className="flow-figures cash-comparison">
+            <div>
+              <dt>Expected cash</dt>
+              <dd>{price(r.expected_cash)}</dd>
+            </div>
+            <div>
+              <dt>Cash handed over</dt>
+              <dd>{price(r.cash)}</dd>
+            </div>
+            <div>
+              <dt>Cash variance</dt>
+              <dd
                 className={
                   Math.abs(r.cash_variance) > 0.01 ? "text-danger" : ""
                 }
               >
                 {price(r.cash_variance)}
-              </strong>
-            </p>
-          </div>
+              </dd>
+            </div>
+          </dl>
           <h3>Supporting evidence</h3>
           <div className="evidence-grid">
             {s.submission?.nozzles.map((n) => (
@@ -1511,14 +1654,26 @@ function VehicleCard({
             {v.active ? "Active" : "Disabled"}
           </small>
         </span>
-        <Button variant="secondary" size="sm" onClick={() => setShow(!show)}>
-          <QrCode size={15} />
-          QR
-        </Button>
+        {v.active && (
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-expanded={show}
+            aria-label={`${show ? "Hide" : "Show"} QR for ${v.registration}`}
+            onClick={() => setShow(!show)}
+          >
+            <QrCode size={15} />
+            {show ? "Hide QR" : "QR"}
+          </Button>
+        )}
       </div>
-      {show && (
+      {show && v.active && (
         <div className="qr-details">
-          <canvas ref={canvas} />
+          <canvas
+            ref={canvas}
+            role="img"
+            aria-label={`Fuel pass for ${v.registration}`}
+          />
           <code>{v.token}</code>
           <Button
             variant="secondary"

@@ -22,13 +22,6 @@
   font-weight: 600;
   letter-spacing: -0.04em;
 }
-.login-left > header .brand-mark {
-  width: 44px;
-  height: 44px;
-}
-.login-left > header .brand {
-  font-size: 0;
-}
 .app-shell .brand-mark {
   color: inherit;
 }
@@ -269,7 +262,7 @@
   isolation: isolate;
   height: var(--map-height, 410px);
   border-radius: 14px;
-  background: #eef2ea;
+  background: var(--raised-neutral);
   overflow: hidden;
   min-width: 0;
 }
@@ -296,16 +289,16 @@
   display: flex;
   gap: 2px;
   padding: 2px;
-  background: #fff;
-  border: 1px solid #8b9e8f;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 2px 9px #172f2626;
+  box-shadow: 0 2px 9px var(--text)26;
 }
 .field-map-actions button {
   height: 44px;
   min-width: 44px;
   padding: 0 12px;
-  color: #172f26;
+  color: var(--text);
   border-radius: 9px;
   font-size: 12px;
   font-weight: 650;
@@ -313,8 +306,8 @@
   place-items: center;
 }
 .field-map-actions button[aria-pressed="true"] {
-  background: #172f26;
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
 }
 .field-map-actions button:focus-visible {
   outline: 2px solid #93512c;
@@ -403,7 +396,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #172f26;
+  color: var(--text);
   font-size: 13px;
   pointer-events: none;
 }
@@ -658,7 +651,7 @@
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #52644b;
+  color: var(--primary);
   min-height: 44px;
 }
 .offline-content {
@@ -675,7 +668,7 @@
 }
 .offline-page-heading .eyebrow {
   font-size: 10px;
-  color: #607754;
+  color: var(--text-secondary);
   letter-spacing: 0.15em;
 }
 .offline-page-heading h1 {
@@ -687,7 +680,7 @@
 }
 .offline-page-heading p {
   font-size: 13px;
-  color: #65745c;
+  color: var(--text-secondary);
   line-height: 1.8;
   max-width: 500px;
 }
@@ -695,27 +688,27 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #dce5d1;
-  background: #edf4e6;
+  border: 1px solid var(--border);
+  background: var(--success-surface);
   padding: 10px 13px;
   border-radius: 20px;
   font-size: 11px;
   white-space: nowrap;
-  color: #49623b;
+  color: var(--success);
 }
 .connectivity-pill i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #6f9c50;
+  background: var(--success);
 }
 .connectivity-pill.offline {
-  background: #f7efdf;
-  border-color: #e9dbbb;
-  color: #8c6335;
+  background: var(--warning-surface);
+  border-color: var(--border);
+  color: var(--warning);
 }
 .connectivity-pill.offline i {
-  background: #c99a54;
+  background: var(--warning);
 }
 .offline-install {
   display: flex;
@@ -752,9 +745,9 @@
 }
 .offline-status {
   padding: 13px 18px;
-  border: 1px solid #d9e4ce;
-  background: #edf4e6;
-  color: #4a653b;
+  border: 1px solid var(--border);
+  background: var(--success-surface);
+  color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.7;
   border-radius: 11px;
@@ -763,8 +756,8 @@
 .vault-card {
   max-width: 550px;
   margin: 35px auto 50px;
-  background: #fff;
-  border: 1px solid #dfe6d8;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 20px;
   padding: 32px;
 }
@@ -773,10 +766,10 @@
   height: 58px;
   display: grid;
   place-items: center;
-  background: #edf3e8;
-  border: 1px solid #dbe5d2;
+  background: var(--nav-active);
+  border: 1px solid var(--border);
   border-radius: 16px;
-  color: #647e50;
+  color: var(--nav-accent);
 }
 .vault-card h2 {
   font-size: 29px;
@@ -787,7 +780,7 @@
 }
 .vault-card > p {
   font-size: 12px;
-  color: #63765a;
+  color: var(--text-secondary);
   line-height: 1.8;
 }
 .vault-card form {

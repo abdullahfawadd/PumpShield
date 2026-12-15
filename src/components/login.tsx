@@ -30,7 +30,11 @@ export function Login() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   function changeMode(next: typeof mode) {
+    if (busy) return;
     setMode(next);
+    requestAnimationFrame(() =>
+      document.getElementById("station-auth-title")?.focus(),
+    );
     setVisible(false);
     setMessage("");
     setError("");
@@ -107,7 +111,7 @@ export function Login() {
           </button>
         </header>
         <div className="station-auth-content">
-          <h1 id="station-auth-title">
+          <h1 tabIndex={-1} id="station-auth-title">
             {mode === "signup"
               ? "Create your account"
               : mode === "reset"
@@ -125,7 +129,7 @@ export function Login() {
             <label>
               <span>Email address</span>
               <input
-                autoComplete="email"
+                autoComplete={mode === "login" ? "username" : "email"}
                 name="email"
                 type="email"
                 required
@@ -174,7 +178,9 @@ export function Login() {
             )}
             <Button disabled={busy || !ready} className="station-auth-submit">
               {busy ? (
-                <Loader2 className="spin" size={18} />
+                <>
+                  <Loader2 className="spin" size={18} /> Please wait…
+                </>
               ) : mode === "login" ? (
                 "Sign in"
               ) : mode === "signup" ? (
@@ -210,10 +216,11 @@ export function Login() {
       </section>
       <aside className="station-auth-forecourt" aria-hidden="true">
         <Image
-          src="/brand/forecourt-blue-hour.webp"
+          src="/brand/forecourt-model.webp"
           alt=""
           fill
           unoptimized
+          loading="eager"
           fetchPriority="high"
         />
       </aside>

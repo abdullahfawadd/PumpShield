@@ -18,16 +18,9 @@
 .app-shell [data-grade="unclassified"] {
   --fuel-mark: var(--text-secondary);
 }
-.app-shell .stock-level::-webkit-meter-optimum-value {
-  background: var(--fuel-mark, var(--primary));
-}
-.app-shell .stock-level::-moz-meter-bar {
-  background: var(--fuel-mark, var(--primary));
-}
-
 .station-overview {
   display: grid;
-  gap: clamp(18px, 2.4vw, 32px);
+  gap: clamp(16px, 2vw, 24px);
   min-width: 0;
   color: var(--text);
   font-size: 15px;
@@ -87,8 +80,9 @@
   color: var(--text);
 }
 .station-action-list {
+  border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: var(--workspace-radius);
 }
 .station-action-row {
   display: flex;
@@ -175,9 +169,9 @@
   min-height: 46px;
   border-radius: 12px;
   padding-inline: clamp(12px, 2vw, 19px);
-  background: var(--text);
-  color: var(--background);
-  border-color: var(--text);
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
   font-size: 15px;
 }
 .app-shell .station-shift-action.button:active {
@@ -375,14 +369,7 @@
 .app-shell .station-tank-list .tank-vessel-option small {
   font-size: 13px;
 }
-.app-shell .station-tank-list .tank-vessel-graphic {
-  height: clamp(85px, 9vw, 128px);
-}
 @media (prefers-reduced-motion: no-preference) {
-  .station-tank-list .tank-vessel-liquid {
-    transform-origin: bottom center;
-    animation: station-fill 340ms ease-out both;
-  }
   @keyframes station-fill {
     from {
       transform: scaleY(0);
@@ -768,11 +755,6 @@
   flex-wrap: wrap;
   gap: 6px 10px;
 }
-.station-tanker-illustration {
-  width: clamp(110px, 14vw, 140px);
-  height: auto;
-  display: block;
-}
 .station-delivery-pagination {
   grid-column: 1 / -1;
   display: flex;
@@ -946,11 +928,13 @@
   .app-shell .ledger-mobile-nav > button {
     font-size: 13px;
   }
-  .app-shell .topbar .button.workspace-privacy-button > svg,
+  .app-shell .topbar .button.workspace-privacy-button > span,
   .app-shell .topbar .notification-button {
     display: none;
   }
   .app-shell .topbar .workspace-privacy-button {
+    width: 44px;
+    justify-content: center;
     min-height: 44px;
     padding-inline: 4px;
   }
@@ -990,4 +974,112 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
   }
+}
+
+.tank-section {
+  display: block;
+  width: 100%;
+  max-width: 192px;
+  margin: auto;
+  color: var(--fuel-mark, var(--primary));
+}
+.tank-vessel-option .tank-section {
+  grid-area: visual;
+  max-height: 88px;
+}
+.station-tank-list + .station-reconciliation {
+  margin-top: 16px;
+}
+.volume-section {
+  display: grid;
+  grid-template-columns: minmax(80px, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+.volume-section strong {
+  display: block;
+  color: var(--text);
+  font-size: clamp(18px, 2vw, 26px);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.volume-section,
+.volume-details {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.volume-details {
+  margin: 0;
+}
+.volume-details div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  border-top: 1px solid var(--border);
+  padding: 9px 0;
+}
+.volume-details dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+
+.app-shell .workspace-content .stock-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: start;
+}
+.station-diagram {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.diagram-pass {
+  width: 88px;
+  aspect-ratio: 96/74;
+}
+.diagram-delivery {
+  width: 130px;
+}
+.field-arrivals {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--workspace-radius);
+  padding: 16px;
+}
+.field-arrivals h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.field-arrivals button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: start;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.field-arrivals button span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.field-arrivals button small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.field-arrivals button b {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.field-arrivals button:hover b {
+  text-decoration: underline;
 }

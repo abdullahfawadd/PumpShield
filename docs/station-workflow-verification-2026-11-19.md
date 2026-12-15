@@ -1,5 +1,7 @@
 # Station workflow update
 
+> Historical record. This dated report preserves the observations and limitations of its original review. For the December branch, use the [workspace guide](workspace-design-refresh.md) and [verification record](../artifacts/pumpshield-evolution/ACCEPTANCE_SCORECARD.md).
+
 ## Receiving and stock
 
 - Match the indent to a delivery for the same station and fuel grade. The Owner approves the arrival audit. Once a permitted operator confirms the physical unload, the system posts the measured volume to the assigned tank.

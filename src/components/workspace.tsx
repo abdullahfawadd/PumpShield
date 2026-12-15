@@ -1,4 +1,5 @@
 "use client";
+import { StationDiagram } from "./station-diagram";
 import { RecordPreviewLink } from "./record-preview";
 import { useRouter } from "next/navigation";
 import {
@@ -77,6 +78,8 @@ import {
   subscribeSidebar,
   toggleSidebar,
 } from "@/lib/workspace-navigation";
+import { TankSection } from "./tank-section";
+import { stockLevel } from "@/lib/stock-level";
 import { Brand } from "./brand";
 import { Button } from "./ui/button";
 import { Dialog } from "./ui/dialog";
@@ -142,12 +145,14 @@ export function Status({ value }: { value: string }) {
   );
 }
 export function Empty({
+  diagram,
   icon: Icon = ClipboardCheck,
   title,
   description,
   action,
   onAction,
 }: {
+  diagram?: "meter";
   icon?: typeof ClipboardCheck;
   title: string;
   description: string;
@@ -156,9 +161,13 @@ export function Empty({
 }) {
   return (
     <div className="empty-state">
-      <span className="empty-icon">
-        <Icon size={24} strokeWidth={1.5} />
-      </span>
+      {diagram ? (
+        <StationDiagram kind={diagram} />
+      ) : (
+        <span className="empty-icon">
+          <Icon size={24} strokeWidth={1.5} />
+        </span>
+      )}
       <h3>{title}</h3>
       <p>{description}</p>
       {action && (
@@ -235,6 +244,7 @@ export function Workspace({
     );
   };
   const setTab = (view: Tab) => {
+    if (view !== tab) window.scrollTo({ top: 0, behavior: "instant" });
     setDraftModal(null);
     updateWorkspaceLocation({
       view,
@@ -246,6 +256,7 @@ export function Workspace({
   };
   const setStationId = (id: string) => {
     setDraftModal(null);
+    setAccountFilter("");
     updateWorkspaceLocation({ station: id, record: null, id: null, q: null });
   };
   const [mobile, setMobile] = useState(false);
@@ -314,8 +325,24 @@ export function Workspace({
   const tanks = data.tanks.filter((t) => t.station_id === stationId);
   const nozzles = data.nozzles.filter((t) => t.station_id === stationId);
   const deliveries = data.deliveries.filter((d) => d.station_id === stationId);
+  const arrivals = deliveries.filter(
+    (d) => d.status === "dispatched" || d.status === "approved",
+  );
   const shifts = data.shifts.filter((s) => s.station_id === stationId);
   const accounts = data.accounts.filter((a) => a.station_id === stationId);
+  const [accountFilter, setAccountFilter] = useState("");
+  const visibleAccounts = accounts.filter((account) => {
+    const query = accountFilter.trim().toLocaleLowerCase();
+    return (
+      !query ||
+      account.name.toLocaleLowerCase().includes(query) ||
+      data.vehicles.some(
+        (v) =>
+          v.account_id === account.id &&
+          v.registration.toLocaleLowerCase().includes(query),
+      )
+    );
+  });
   const outstandingCredit = accounts.reduce(
     (sum, account) => sum + account.balance,
     0,
@@ -449,6 +476,12 @@ export function Workspace({
         </div>
       </main>
     );
+  const moduleLabel = (id: Tab, label: string) =>
+    !owner && id === "overview"
+      ? "Home"
+      : owner && id === "credit"
+        ? "Corporate credit"
+        : label;
   const workspaceNavigation = (
     <>
       <div className="sidebar-brand">
@@ -472,8 +505,9 @@ export function Workspace({
               key={n.id}
               type="button"
               className={tab === n.id ? "nav-item active" : "nav-item"}
-              title={!owner && n.id === "overview" ? "Home" : n.label}
-              aria-label={!owner && n.id === "overview" ? "Home" : n.label}
+              data-module={n.id}
+              title={moduleLabel(n.id, n.label)}
+              aria-label={moduleLabel(n.id, n.label)}
               aria-current={tab === n.id ? "page" : undefined}
               onClick={() => {
                 setTab(n.id);
@@ -482,9 +516,7 @@ export function Workspace({
               }}
             >
               <StationNavIcon name={n.id} />
-              <span className="nav-label">
-                {!owner && n.id === "overview" ? "Home" : n.label}
-              </span>
+              <span className="nav-label">{moduleLabel(n.id, n.label)}</span>
             </button>
           ))}
       </nav>
@@ -672,7 +704,9 @@ export function Workspace({
                 aria-label={`${pending} pending reviews`}
               >
                 <Bell size={19} />
-                <i />
+                <span aria-hidden="true" className="review-total">
+                  {pending}
+                </span>
               </Button>
             )}
           </div>
@@ -713,42 +747,30 @@ export function Workspace({
                   </span>
                 </Button>
               )}
-              {!["operations", "documents", "overview", "stock"].includes(
-                tab,
-              ) &&
-                (owner || !["deliveries", "credit"].includes(tab)) && (
-                  <Button
-                    onClick={() =>
-                      open(
-                        tab === "deliveries"
-                          ? "delivery"
-                          : tab === "credit"
-                            ? owner
-                              ? "account"
-                              : "parchi"
-                            : tab === "settings"
-                              ? "station"
-                              : currentShift
-                                ? "close_shift"
-                                : "open_shift",
-                        currentShift?.id,
-                      )
-                    }
-                  >
-                    <Plus size={17} />
-                    {tab === "deliveries"
-                      ? "New delivery"
-                      : tab === "credit"
-                        ? owner
-                          ? "Add account"
-                          : "New parchi"
-                        : tab === "settings"
-                          ? "Add station"
-                          : currentShift
-                            ? "Close shift"
-                            : "Open shift"}
-                  </Button>
-                )}
+              {tab === "deliveries" && owner && (
+                <Button onClick={() => open("delivery")}>
+                  <Plus size={17} />
+                  New delivery
+                </Button>
+              )}
+              {tab === "credit" && owner && (
+                <Button onClick={() => open("account")}>
+                  <Plus size={17} />
+                  Add account
+                </Button>
+              )}
+              {tab === "settings" && owner && (
+                <Button onClick={() => open("station")}>
+                  <Plus size={17} />
+                  Add station
+                </Button>
+              )}
+              {tab === "shifts" && !currentShift && shifts.length > 0 && (
+                <Button onClick={() => open("open_shift")}>
+                  <Plus size={17} />
+                  Open shift
+                </Button>
+              )}
             </div>
           </section>
           {syncError && !connectionLost && (
@@ -783,7 +805,10 @@ export function Workspace({
             </div>
           )}
           {!owner && tab === "overview" && (
-            <div className="kiosk-actions station-task-grid">
+            <div
+              className="kiosk-actions station-task-grid"
+              data-open={!!currentShift && !shiftOverdue}
+            >
               <button
                 onClick={() =>
                   open(
@@ -815,7 +840,12 @@ export function Workspace({
                 </span>
                 <span className="station-task-copy">
                   <strong>Deliveries</strong>
-                  <small>Audit arrivals and confirm receipts</small>
+                  <small>
+                    {deliveries.filter((d) => d.status === "dispatched").length}{" "}
+                    awaiting audit ·{" "}
+                    {deliveries.filter((d) => d.status === "approved").length}{" "}
+                    approved
+                  </small>
                 </span>
                 <ArrowUpRight size={18} />
               </button>
@@ -825,11 +855,44 @@ export function Workspace({
                 </span>
                 <span className="station-task-copy">
                   <strong>Digital parchi</strong>
-                  <small>Scan a vehicle pass and record fuel</small>
+                  <small>
+                    {!currentShift
+                      ? "Open a shift first"
+                      : shiftOverdue
+                        ? "Shift cutoff reached"
+                        : "Scan a vehicle fuel pass"}
+                  </small>
                 </span>
                 <ArrowUpRight size={18} />
               </button>
             </div>
+          )}
+          {!owner && tab === "overview" && arrivals.length > 0 && (
+            <section className="field-arrivals">
+              <h2>Incoming deliveries</h2>
+              {arrivals.slice(0, 4).map((d) => (
+                <button
+                  type="button"
+                  key={d.id}
+                  onClick={() => open("delivery_detail", d.id)}
+                >
+                  <Truck size={19} aria-hidden="true" />
+                  <span>
+                    <strong>{d.vehicle}</strong>
+                    <small>{d.reference}</small>
+                  </span>
+                  <b>
+                    {d.status === "approved" ? "Approved" : "Awaiting audit"}
+                  </b>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              ))}
+              {arrivals.length > 4 && (
+                <Button variant="ghost" onClick={() => setTab("deliveries")}>
+                  View all deliveries
+                </Button>
+              )}
+            </section>
           )}
           {tab === "operations" && (
             <StationOperations
@@ -881,19 +944,6 @@ export function Workspace({
           )}
           {tab === "shifts" && (
             <>
-              {currentShift && (
-                <div
-                  className={`shift-current-strip${shiftOverdue ? " overdue" : ""}`}
-                >
-                  <Clock3 size={19} />
-                  <strong>{currentShift.name}</strong>
-                  <span>
-                    {shiftOverdue
-                      ? "Cutoff passed"
-                      : `Cutoff ${date(currentShift.due_at)} PKT`}
-                  </span>
-                </div>
-              )}
               <section className="panel">
                 <div className="panel-heading">
                   <div>
@@ -909,6 +959,7 @@ export function Workspace({
                   />
                 ) : (
                   <Empty
+                    diagram="meter"
                     title="No shifts recorded"
                     description="Open a shift to lock current stock, fuel prices, and nozzle readings. Closing readings will be compared against this baseline."
                     action="Open a shift"
@@ -972,9 +1023,7 @@ export function Workspace({
               )}
               {!owner && currentShift && !shiftOverdue && (
                 <section className="panel field-credit-start">
-                  <span className="field-credit-icon">
-                    <WalletCards size={27} />
-                  </span>
+                  <StationDiagram kind="pass" />
                   <div>
                     <h2>Record a fuel fill</h2>
                     <p>Scan an owner-issued vehicle pass or enter its code.</p>
@@ -984,10 +1033,38 @@ export function Workspace({
                   </Button>
                 </section>
               )}
+              {owner && accounts.length > 0 && (
+                <div className="account-finder">
+                  <label>
+                    Find an account or vehicle
+                    <input
+                      type="search"
+                      value={accountFilter}
+                      onChange={(e) => setAccountFilter(e.target.value)}
+                      placeholder="Account name or registration"
+                    />
+                  </label>
+                  <span role="status">
+                    {visibleAccounts.length} of {accounts.length}{" "}
+                    {accounts.length === 1 ? "account" : "accounts"}
+                  </span>
+                  {accountFilter && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setAccountFilter("")}
+                    >
+                      Clear search
+                    </Button>
+                  )}
+                </div>
+              )}
               {owner &&
                 (accounts.length ? (
                   <div className="account-grid">
-                    {accounts.map((a) => {
+                    {visibleAccounts.map((a) => {
+                      const passCount = data.vehicles.filter(
+                        (v) => v.account_id === a.id && v.active,
+                      ).length;
                       const remaining = Math.max(0, a.credit_limit - a.balance);
                       const used =
                         a.credit_limit > 0
@@ -998,7 +1075,13 @@ export function Workspace({
                           key={a.id}
                           className="account-card account-comparison"
                         >
-                          <h3>{a.name}</h3>
+                          <div>
+                            <h3>{a.name}</h3>
+                            <p className="account-passes">
+                              {passCount} active vehicle{" "}
+                              {passCount === 1 ? "pass" : "passes"}
+                            </p>
+                          </div>
                           <dl className="account-balances">
                             <div>
                               <dt>Outstanding</dt>
@@ -1127,7 +1210,7 @@ export function Workspace({
                     </div>
                   ) : (
                     <Empty
-                      title="No recorded credit fills"
+                      title="No recent credit fills"
                       description="Recorded credit fills appear here once your first parchi is submitted."
                     />
                   )}
@@ -1149,6 +1232,7 @@ export function Workspace({
               {tanks.length ? (
                 <div className="stock-grid">
                   {tanks.map((t) => {
+                    const level = stockLevel(t.stock, t.capacity);
                     const reconciliation = getLatestTankReconciliation(
                       shifts,
                       t.id,
@@ -1167,28 +1251,56 @@ export function Workspace({
                             <p>{fuelGradeLabel(t.grade)}</p>
                           </div>
                         </div>
-                        <div className="stock-visual">
-                          <meter
-                            className="stock-level"
-                            min={0}
-                            max={t.capacity}
-                            value={Math.max(0, Math.min(t.stock, t.capacity))}
-                            aria-label={`${t.name} recorded stock`}
-                          />
-                          <div className="stock-readout">
+                        <div className="volume-section">
+                          <TankSection tank={t} />
+                          <div>
                             <span>Recorded stock</span>
                             <strong>
-                              {number(t.stock, 1)}
-                              <small> L</small>
+                              {Number.isFinite(t.stock)
+                                ? number(t.stock, 1) + " L"
+                                : "Unavailable"}
                             </strong>
-                            <span>of {number(t.capacity)} L capacity</span>
-                            <hr />
-                            <b>{number(t.capacity - t.stock, 1)} L available</b>
+                            {level && (
+                              <span>{number(level.percent, 1)}% full</span>
+                            )}
                           </div>
                         </div>
+                        <dl className="volume-details">
+                          <div>
+                            <dt>Capacity</dt>
+                            <dd>
+                              {level
+                                ? number(t.capacity, 1) + " L"
+                                : "Unavailable"}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Free capacity</dt>
+                            <dd>
+                              {level
+                                ? number(level.free, 1) + " L"
+                                : "Unavailable"}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Nozzles</dt>
+                            <dd>
+                              {nozzles
+                                .filter((n) => n.tank_id === t.id)
+                                .map((n) => n.name)
+                                .join(", ") || "None mapped"}
+                            </dd>
+                          </div>
+                        </dl>
+                        {level && level.excess > 0 && (
+                          <p className="notice warning">
+                            {number(level.excess, 1)} L over capacity. Check the
+                            tank record.
+                          </p>
+                        )}
                         <div className="stock-card-footer">
                           <Clock3 size={13} />
-                          Recorded{" "}
+                          Record updated{" "}
                           <time dateTime={t.updated_at}>
                             {date(t.updated_at)}
                           </time>

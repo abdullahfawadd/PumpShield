@@ -1,5 +1,13 @@
 # Changelog
 
+## Workspace redesign · 15 December 2026
+
+- Introduced the Graphite, Cloud and Signal Blue palette, new shield and PWA icons, original forecourt model and task diagrams. Retired the obsolete animation wall and unused media.
+- Reworked tank comparisons, Munshi arrivals, shift close, corporate account search, vehicle matching, document dates and work history.
+- Protected unsaved evidence during pass switches and nozzle mismatches. Added named driver-link revocation and clearer draft recovery.
+- Corrected the empty-invitation database test and added regression coverage for tank levels, nozzle eligibility, private documents and report dates. Updated the two flagged development dependencies.
+- See [local evidence](artifacts/pumpshield-evolution/ACCEPTANCE_SCORECARD.md). This release uses the existing Supabase schema and policies.
+
 ## Released — 2026-11-10
 
 - Added High Octane (HOBC) across forms, restricted/offline projections and transactional database constraints, alongside Petrol and Diesel.

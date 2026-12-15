@@ -87,6 +87,7 @@ export function ActionForm({
   base = {},
   transform,
   submitOnline,
+  onBusyChange,
   disabled = false,
   children,
   onDone,
@@ -97,6 +98,7 @@ export function ActionForm({
   base?: Record<string, unknown>;
   transform?: (form: FormData) => Record<string, unknown>;
   submitOnline?: (payload: Record<string, unknown>) => Promise<unknown>;
+  onBusyChange?: (busy: boolean) => void;
   disabled?: boolean;
   children: React.ReactNode;
   onDone: () => void;
@@ -119,6 +121,7 @@ export function ActionForm({
     if (handling.current || disabled) return;
     handling.current = true;
     setBusy(true);
+    onBusyChange?.(true);
     setError("");
     try {
       const form = new FormData(e.currentTarget);
@@ -154,6 +157,7 @@ export function ActionForm({
     } finally {
       handling.current = false;
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
   return (

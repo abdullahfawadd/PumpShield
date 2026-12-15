@@ -1,0 +1,3 @@
+# Iteration 2 • approved browser refinement
+
+Observed at 1440 and 320 • the active rail marker creates an extra grid row, privacy text crowds station identity, and the field landing page has no individual arrival references. Draft • Shrink header controls and show every delivery. Critique • shrinking targets is inappropriate on site and historical orders obscure actionable work. Approved • keep a labelled 44 px privacy switch, move the marker out of flow and surface only actionable arrivals and approved receipts. Open existing detail dialogs. Test both themes, all widths, history, review and masked amounts. Recheck the fixture origin error in the production build. Preserve origin checks.

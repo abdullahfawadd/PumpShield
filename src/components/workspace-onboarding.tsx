@@ -1,4 +1,5 @@
 "use client";
+import { StationDiagram } from "./station-diagram";
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -35,6 +36,7 @@ function SetupFrame({
       </header>
       <div className="station-onboarding-grid">
         <aside aria-label="Setup progress">
+          <StationDiagram kind="meter" />
           <h2>Station setup</h2>
           <ol>
             {setupSteps.map(({ label, icon: Icon }, index) => (

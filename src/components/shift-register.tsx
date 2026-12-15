@@ -24,6 +24,7 @@ export function ShiftRegister({
 }) {
   const now = useClock();
   const [filter, setFilter] = useState<Shift["status"] | "all">("all");
+  const current = shifts.find((s) => s.status === "open");
   const visible =
     filter === "all"
       ? shifts
@@ -83,6 +84,13 @@ export function ShiftRegister({
           </span>
         </div>
       )}
+      {current && !visible.includes(current) && (
+        <div className="shift-current-strip">
+          <strong>{current.name}</strong>
+          <span>Cutoff {date(current.due_at)} PKT</span>
+          {action(current)}
+        </div>
+      )}
       {visible.length === 0 ? (
         <div className="shift-register-empty">
           <p>No shifts match this status.</p>
@@ -127,11 +135,17 @@ export function ShiftRegister({
                     </td>
                     <td>
                       <time dateTime={s.opened_at}>{date(s.opened_at)}</time>
+                      {s.status === "open" && (
+                        <small className="shift-register-cutoff">
+                          Cutoff{" "}
+                          <time dateTime={s.due_at}>{date(s.due_at)}</time>
+                        </small>
+                      )}
                     </td>
                     <td>{badge(s)}</td>
                     {owner && (
                       <>
-                        <td>{s.result ? number(s.result.liters, 1) : "—"}</td>
+                        <td>{s.result ? number(s.result.liters, 3) : "—"}</td>
                         <td
                           className={
                             s.result && Math.abs(s.result.cash_variance) > 0.01
@@ -166,7 +180,7 @@ export function ShiftRegister({
                   <dl>
                     <div>
                       <dt>Dispensed</dt>
-                      <dd>{number(s.result.liters, 1)} L</dd>
+                      <dd>{number(s.result.liters, 3)} L</dd>
                     </div>
                     <div>
                       <dt>Cash variance</dt>

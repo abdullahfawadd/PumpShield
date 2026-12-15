@@ -172,68 +172,65 @@
   border-color: #d7e3c2;
 }
 .app-shell .account-card h3,
-.app-shell .account-balance,
-.app-shell .stock-readout > strong {
+.app-shell .account-balance {
   color: var(--text);
 }
 .app-shell .section-bar > p,
-.app-shell .stock-readout > span,
-.app-shell .stock-readout > small,
 .app-shell .stock-card-footer,
 .app-shell .setup-list small,
 .app-shell .mapping-list small {
   color: var(--text-secondary);
 }
 .app-shell .movement-summary h2 {
-  color: #2d3926;
+  color: var(--text);
 }
 .app-shell .movement-summary p {
-  color: #667458;
+  color: var(--text-secondary);
 }
 .app-shell .movement-lane {
-  background: #eef1e9;
-  border-color: #e0e5d6;
+  background: var(--raised-neutral);
+  border-color: var(--border);
 }
 .app-shell .movement-lane-header h3 {
-  color: #5a694b;
+  color: var(--text-secondary);
   font-size: 11px;
 }
 .app-shell .movement-card {
   background: #fff;
-  border-color: #dde3d3;
+  border-color: var(--border);
 }
 .app-shell .movement-card-title {
-  color: #34442a;
+  color: var(--text);
 }
 .app-shell .board-volume strong {
-  color: #435b33;
+  color: var(--text);
 }
 .app-shell .board-route,
 .app-shell .board-timestamp,
 .app-shell .board-volume > span {
-  color: #67765b;
+  color: var(--text-secondary);
 }
 .app-shell .board-card-actions button,
 .app-shell .board-card-actions a {
-  color: #42602e;
+  color: var(--primary);
   font-size: 11px;
 }
 .app-shell .board-card-actions a {
-  background: #edf2e5;
+  background: var(--nav-active);
 }
 .app-shell .board-empty {
   color: var(--text-secondary);
 }
 .app-shell .dialog-content {
-  color: #283122;
-  background: #fdfefa;
-  border-color: #d8dfcc;
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
 }
 .app-shell .dialog-title {
-  color: #2c3824;
+  color: var(--text);
 }
 .app-shell label {
-  color: #4e5f3f;
+  color: var(--text);
 }
 .app-shell input,
 .app-shell textarea,
@@ -844,7 +841,7 @@
 .document-list a > div > span,
 .document-list p,
 .document-list time {
-  color: #5a694b;
+  color: var(--text-secondary);
 }
 .ops-card-top {
   font-size: 10px;
@@ -1226,4 +1223,9 @@
     width: 100%;
     justify-content: space-between;
   }
+}
+
+@media(max-width:410px) {
+ .app-shell .station-operations .ops-toolbar > select {grid-column:1/-1}
+ .app-shell .station-operations .ops-toolbar .view-toggle {justify-self:start}
 }
